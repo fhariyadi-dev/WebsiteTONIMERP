@@ -1,0 +1,145 @@
+/* Developer-only controls stay hidden until RBAC explicitly grants access. */
+.developer-only:not(.developer-access) {
+  display: none !important;
+}
+/* ==========================================================================
+   THE OLD NORSE (TON) - MODERN EXECUTIVE DARK STYLESHEET
+   ========================================================================== */
+
+@layer utilities {
+  /* Scrollbar Minimalis & Modern */
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: #232736;
+    border-radius: 9999px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: #343b52;
+  }
+
+  /* Efek Glow untuk Status & Prioritas Tinggi (Opsional tapi Keren) */
+  .glow-red {
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+  }
+  .glow-emerald {
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+  }
+  .glow-amber {
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.3);
+  }
+}
+
+/* Transisi Halus untuk Semua Elemen Interaktif */
+a, button, input, select {
+  transition: all 0.15s ease-in-out;
+}
+
+/* Efek Disable pada Tombol agar Lebih Jelas */
+button:disabled {
+  opacity: 0.4 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+
+
+/* Tema Gelap (Default - Sesuaikan dengan kode warna asli Anda) */
+:root {
+  --bg-main: #111315; /* Warna latar belakang utama */
+  --bg-panel: #1A1D21; /* Warna latar kartu/panel */
+  --text-primary: #FFFFFF;
+  --text-secondary: #8B949E;
+  --accent-color: #2DA042;
+  --border-color: #30363D;
+}
+
+/* Tema Terang */
+[data-theme="light"] {
+  --bg-main: #F6F8FA;
+  --bg-panel: #FFFFFF;
+  --text-primary: #1F2328;
+  --text-secondary: #656D76;
+  --accent-color: #1A7F37;
+  --border-color: #D0D7DE;
+}
+
+html {
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  overflow-x: clip;
+  overscroll-behavior-y: auto;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+body.mobile-drawer-open {
+  overflow: hidden;
+  touch-action: none;
+}
+
+.dashboard-card, .sidebar {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-color);
+}
+
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Tailwind colors in index.html are intentionally overridden for light mode. */
+[data-theme="light"] body,
+[data-theme="light"] #main-app,
+[data-theme="light"] main {
+  background-color: #f6f8fa !important;
+  color: #1f2328 !important;
+}
+
+[data-theme="light"] [class*="bg-[#090a0f]"],
+[data-theme="light"] [class*="bg-[#0b0c12]"],
+[data-theme="light"] [class*="bg-[#0e1017]"],
+[data-theme="light"] [class*="bg-[#131622]"] {
+  background-color: #ffffff !important;
+}
+
+[data-theme="light"] [class*="border-[#1e2230]"] {
+  border-color: #d0d7de !important;
+}
+
+[data-theme="light"] [class*="text-white"] {
+  color: #1f2328 !important;
+}
+
+[data-theme="light"] [class*="text-zinc-200"],
+[data-theme="light"] [class*="text-zinc-300"],
+[data-theme="light"] [class*="text-zinc-400"] {
+  color: #4b5563 !important;
+}
+
+[data-theme="light"] [class*="text-zinc-500"],
+[data-theme="light"] [class*="text-zinc-600"] {
+  color: #656d76 !important;
+}
+
+[data-theme="light"] input,
+[data-theme="light"] select,
+[data-theme="light"] textarea {
+  color: #1f2328 !important;
+}
+
+[data-theme="light"] input::placeholder {
+  color: #6b7280 !important;
+}
+
+[data-theme="light"] .shadow-2xl,
+[data-theme="light"] .shadow-xl {
+  box-shadow: 0 10px 30px rgba(31, 35, 40, 0.12) !important;
+}

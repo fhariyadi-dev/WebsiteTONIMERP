@@ -1,0 +1,24 @@
+{
+  "name": "The Old Norse — Armory Dashboard",
+  "short_name": "TON Armory",
+  "description": "Sistem manajemen brangkas, marketplace, transaksi, dan roster real-time The Old Norse.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090a0f",
+  "theme_color": "#0e1017",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/ganzfathur9-web/logo-website-ton-/main/image.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://raw.githubusercontent.com/ganzfathur9-web/logo-website-ton-/main/image.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

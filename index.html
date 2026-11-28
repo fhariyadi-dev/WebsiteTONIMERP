@@ -1,11 +1,20 @@
 <!DOCTYPE html>
 <html lang="id" class="dark" data-theme="dark">
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1017">
+  <meta name="description" content="The Old Norse — Sistem Manajemen Brangkas, Marketplace, Transaksi & Roster Real-Time.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TON Armory">
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/ganzfathur9-web/logo-website-ton-/main/image.png">
+  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/ganzfathur9-web/logo-website-ton-/main/image.png">
+  <link rel="manifest" href="manifest.json">
   <title>THE OLD NORSE // ARMORY DASHBOARD</title>
- 
+
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -28,149 +37,186 @@
   </script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Chart.js CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  
+
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Custom CSS Link -->
-  <link rel="stylesheet" href="style.css?v=20261001-account-batch-ui">
+  <!-- Modular Stylesheets -->
+  <link rel="stylesheet" href="assets/css/base.css?v=20261128-final-v4">
+  <link rel="stylesheet" href="assets/css/auth.css?v=20261128-final-v4">
+  <link rel="stylesheet" href="assets/css/layout.css?v=20261128-final-v4">
+  <link rel="stylesheet" href="assets/css/components.css?v=20261128-final-v4">
 </head>
-<body class="bg-[#090a0f] text-gray-200 min-h-screen flex flex-col antialiased selection:bg-red-600 selection:text-white font-sans">
+<body class="bg-[#090a0f] text-gray-200 min-h-[100dvh] flex flex-col antialiased selection:bg-red-600 selection:text-white font-sans">
 
   <!-- MODAL BLOKIR (SECURITY SYSTEM) -->
-  <div id="blocked-modal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-[#0e1017] border border-red-500/30 rounded-2xl shadow-2xl p-6 text-center relative overflow-hidden">
-      <button onclick="closeBlockedModal()" class="absolute top-4 right-4 text-zinc-500 hover:text-white">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
-      <div class="w-36 h-48 mx-auto mb-4 rounded-xl border border-red-500/20 overflow-hidden relative bg-black flex items-center justify-center shadow-inner">
-        <img src="https://images.unsplash.com/photo-1698326652480-7fba49aef0aa?q=80&w=710&auto=format&fit=crop" alt="Wanted" class="w-full h-full object-cover">
-        <div class="absolute bottom-0 inset-x-0 bg-red-600 text-white font-tech font-bold tracking-wider text-xs py-1">ACCESS TERMINATED</div>
+  <div id="blocked-modal" class="hidden fixed inset-0 z-[1000] bg-black/80 backdrop-blur-md overflow-y-auto p-4">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="w-full max-w-md bg-[#0e1017] border border-red-500/30 rounded-2xl shadow-2xl p-6 text-center relative max-h-[90dvh] overflow-y-auto scrollbar-thin">
+        <button onclick="closeBlockedModal()" class="absolute top-4 right-4 text-zinc-500 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+        <div class="w-36 h-48 mx-auto mb-4 rounded-xl border border-red-500/20 overflow-hidden relative bg-black flex items-center justify-center shadow-inner">
+          <img src="https://images.unsplash.com/photo-1698326652480-7fba49aef0aa?q=80&w=710&auto=format&fit=crop" alt="Wanted" class="w-full h-full object-cover">
+          <div class="absolute bottom-0 inset-x-0 bg-red-600 text-white font-tech font-bold tracking-wider text-xs py-1">ACCESS TERMINATED</div>
+        </div>
+        <h2 class="text-lg font-bold font-tech text-red-500 tracking-wide uppercase mb-1">Akses Ditolak oleh Sistem</h2>
+        <p class="text-xs text-zinc-400 mb-6">Akun Anda tidak terdaftar atau sedang dibekukan (Blacklist).</p>
+        <button onclick="closeBlockedModal()" class="w-full bg-red-600 hover:bg-red-500 text-white font-semibold py-2.5 rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-red-600/20">
+          Mengerti
+        </button>
       </div>
-      <h2 class="text-lg font-bold font-tech text-red-500 tracking-wide uppercase mb-1">Access Denied by the System</h2>
-      <p class="text-xs text-zinc-400 mb-6">Your account is unauthorized or has been blacklisted.</p>
-      <button onclick="closeBlockedModal()" class="w-full bg-red-600 hover:bg-red-500 text-white font-semibold py-2.5 rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-red-600/20">
-        Mengerti
-      </button>
     </div>
   </div>
 
   <!-- MODAL DETAIL TRANSAKSI -->
-  <div id="tx-detail-modal" class="hidden fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-lg bg-[#0e1017] border border-[#1e2230] rounded-2xl shadow-2xl p-6 relative">
-      <button onclick="closeTxDetailModal()" class="absolute top-5 right-5 text-zinc-500 hover:text-white">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
-      <div class="flex items-center gap-2.5 mb-5 border-b border-[#1e2230] pb-4">
-        <div class="p-2 bg-red-500/10 text-red-500 rounded-lg">
-          <i data-lucide="file-text" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <h3 id="modal-tx-id" class="font-bold text-base text-white">Transaction Detail</h3>
-          <p class="text-[11px] text-zinc-400">Rincian manifest pemesanan brangkas</p>
-        </div>
-        <span id="modal-tx-priority" class="ml-auto px-2.5 py-1 bg-red-500/10 text-red-400 border border-red-500/20 text-[10px] font-semibold rounded-full uppercase">High Priority</span>
-      </div>
-      
-      <div class="space-y-4 text-xs">
-        <div class="grid grid-cols-2 gap-4 bg-[#131622] p-4 rounded-xl border border-[#1e2230]">
-          <div><span class="text-zinc-500 block text-[11px] mb-0.5">Pembeli (Buyer)</span><span id="modal-tx-buyer" class="font-semibold text-white text-sm">-</span></div>
-          <div><span class="text-zinc-500 block text-[11px] mb-0.5">Rank / Divisi</span><span id="modal-tx-role" class="font-semibold text-white text-sm">-</span></div>
-          <div><span class="text-zinc-500 block text-[11px] mb-0.5">Waktu Pemesanan</span><span id="modal-tx-date" class="text-zinc-300 font-medium">-</span></div>
-          <div><span class="text-zinc-500 block text-[11px] mb-0.5">Durasi Menunggu</span><span id="modal-tx-duration" class="text-amber-400 font-semibold">-</span></div>
+  <div id="tx-detail-modal" class="hidden fixed inset-0 z-[990] bg-black/80 backdrop-blur-sm overflow-y-auto p-4">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="w-full max-w-lg bg-[#0e1017] border border-[#1e2230] rounded-2xl shadow-2xl p-5 sm:p-6 relative max-h-[90dvh] overflow-y-auto scrollbar-thin">
+        <button onclick="closeTxDetailModal()" class="absolute top-5 right-5 text-zinc-500 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+        <div class="flex items-center gap-2.5 mb-5 border-b border-[#1e2230] pb-4 pr-8">
+          <div class="p-2 bg-red-500/10 text-red-500 rounded-lg shrink-0">
+            <i data-lucide="file-text" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 id="modal-tx-id" class="font-bold text-sm sm:text-base text-white truncate">Transaction Detail</h3>
+            <p class="text-[11px] text-zinc-400">Rincian manifest pemesanan brangkas</p>
+          </div>
+          <span id="modal-tx-priority" class="ml-auto px-2.5 py-1 bg-red-500/10 text-red-400 border border-red-500/20 text-[10px] font-semibold rounded-full uppercase shrink-0">High Priority</span>
         </div>
 
-        <div>
-          <span class="text-zinc-400 font-semibold text-xs block mb-2">List of Ordered Items:</span>
-          <div id="modal-tx-items" class="bg-[#131622] p-3.5 rounded-xl border border-[#1e2230] space-y-2 max-h-40 overflow-y-auto scrollbar-thin"></div>
-        </div>
+        <div class="space-y-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 bg-[#131622] p-4 rounded-xl border border-[#1e2230]">
+            <div><span class="text-zinc-500 block text-[11px] mb-0.5">Pembeli (Buyer)</span><span id="modal-tx-buyer" class="font-semibold text-white text-sm">-</span></div>
+            <div><span class="text-zinc-500 block text-[11px] mb-0.5">Rank / Divisi</span><span id="modal-tx-role" class="font-semibold text-white text-sm">-</span></div>
+            <div><span class="text-zinc-500 block text-[11px] mb-0.5">Waktu Pemesanan</span><span id="modal-tx-date" class="text-zinc-300 font-medium">-</span></div>
+            <div><span class="text-zinc-500 block text-[11px] mb-0.5">Durasi Menunggu</span><span id="modal-tx-duration" class="text-amber-400 font-semibold">-</span></div>
+          </div>
 
-        <div class="border-t border-[#1e2230] pt-3 space-y-2">
-          <div class="flex justify-between items-center text-xs"><span class="text-zinc-400">Subtotal:</span><span id="modal-tx-subtotal" class="text-zinc-300 font-medium">$0</span></div>
-          <div class="flex justify-between items-center text-xs"><span class="text-zinc-400 flex items-center gap-1.5"><i data-lucide="ticket" class="w-3.5 h-3.5 text-purple-400"></i> Voucher Diskon:</span><span id="modal-tx-voucher" class="font-semibold text-emerald-400">None</span></div>
-          <div class="flex justify-between items-center text-base font-bold pt-2 border-t border-[#1e2230]"><span class="text-white">Total Pembayaran:</span><span id="modal-tx-total" class="text-amber-400 text-xl">$0</span></div>
-          <div class="flex justify-between items-center text-xs"><span class="text-zinc-500">Estimasi Profit Brangkas (5%):</span><span id="modal-tx-profit" class="text-emerald-400 font-medium">$0</span></div>
-        </div>
-
-        <div class="bg-[#131622] p-3.5 rounded-xl border border-[#1e2230] flex items-center justify-between">
           <div>
-            <span class="text-zinc-500 text-[11px] block">Metode Pembayaran:</span>
-            <span class="text-white font-semibold text-xs">MAZE BANK WIRE</span>
+            <span class="text-zinc-400 font-semibold text-xs block mb-2">List of Ordered Items:</span>
+            <div id="modal-tx-items" class="bg-[#131622] p-3.5 rounded-xl border border-[#1e2230] space-y-2 max-h-40 overflow-y-auto scrollbar-thin"></div>
           </div>
-          <div class="px-3 py-1.5 bg-red-500/10 border border-red-500/20 text-red-400 rounded-lg flex items-center gap-1.5 cursor-pointer hover:bg-red-500/20">
-            <i data-lucide="file-check" class="w-4 h-4"></i>
-            <span class="text-[10px] font-semibold uppercase">Lihat Bukti Transfer</span>
+
+          <div class="border-t border-[#1e2230] pt-3 space-y-2">
+            <div class="flex justify-between items-center text-xs"><span class="text-zinc-400">Subtotal:</span><span id="modal-tx-subtotal" class="text-zinc-300 font-medium">$0</span></div>
+            <div class="flex justify-between items-center text-xs"><span class="text-zinc-400 flex items-center gap-1.5"><i data-lucide="ticket" class="w-3.5 h-3.5 text-purple-400"></i> Voucher Diskon:</span><span id="modal-tx-voucher" class="font-semibold text-emerald-400">None</span></div>
+            <div class="flex justify-between items-center text-base font-bold pt-2 border-t border-[#1e2230]"><span class="text-white">Total Pembayaran:</span><span id="modal-tx-total" class="text-amber-400 text-xl">$0</span></div>
+            <div class="flex justify-between items-center text-xs"><span class="text-zinc-500">Estimasi Profit Brangkas (5%):</span><span id="modal-tx-profit" class="text-emerald-400 font-medium">$0</span></div>
+          </div>
+
+          <div class="bg-[#131622] p-3.5 rounded-xl border border-[#1e2230] flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-zinc-500 text-[11px] block">Metode Pembayaran:</span>
+              <span class="text-white font-semibold text-xs">MAZE BANK WIRE</span>
+            </div>
+            <div class="px-3 py-1.5 bg-red-500/10 border border-red-500/20 text-red-400 rounded-lg flex items-center gap-1.5">
+              <i data-lucide="file-check" class="w-4 h-4"></i>
+              <span class="text-[10px] font-semibold uppercase">Verified Order</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div id="modal-action-buttons" class="grid grid-cols-2 gap-3 mt-6">
-        <button onclick="rejectModalOrder()" class="w-full bg-[#1e2230] hover:bg-red-600/20 hover:text-red-400 text-zinc-300 font-semibold py-2.5 rounded-xl text-xs uppercase transition border border-transparent hover:border-red-500/30">
-          Tolak Pesanan
-        </button>
-        <button onclick="approveModalOrder()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl text-xs uppercase transition shadow-lg shadow-emerald-600/20">
-          Setujui & Kirim
-        </button>
+        <div id="modal-action-buttons" class="grid grid-cols-2 gap-3 mt-6">
+          <button onclick="rejectModalOrder()" class="w-full bg-[#1e2230] hover:bg-red-600/20 hover:text-red-400 text-zinc-300 font-semibold py-2.5 rounded-xl text-xs uppercase transition border border-transparent hover:border-red-500/30">
+            Tolak Pesanan
+          </button>
+          <button onclick="approveModalOrder()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl text-xs uppercase transition shadow-lg shadow-emerald-600/20">
+            Setujui & Kirim
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- DUAL-MODE LOGIN GATEWAY -->
-  <div id="auth-gate" class="auth-gate fixed inset-0 z-50 flex items-center justify-center p-4">
-    <div class="auth-card w-full grid grid-cols-1 md:grid-cols-2">
-      <div class="auth-form-panel">
-        <div class="auth-lockup">
-          <div class="auth-lockup-mark"><img src="https://raw.githubusercontent.com/ganzfathur9-web/logo-website-ton-/main/image.png" alt="Logo TON"></div>
-          <div>
-            <h1>THE OLD NORSE</h1>
-            <p>Syndicate Armory System</p>
+  <div id="auth-gate" class="auth-gate fixed inset-0 z-50 overflow-y-auto p-4">
+    <div class="min-h-full flex items-center justify-center py-4">
+      <div class="auth-card w-full grid grid-cols-1 md:grid-cols-2">
+        <div class="auth-form-panel">
+          <div class="auth-lockup">
+            <div class="auth-lockup-mark"><img src="https://raw.githubusercontent.com/ganzfathur9-web/logo-website-ton-/main/image.png" alt="Logo TON"></div>
+            <div>
+              <h1>THE OLD NORSE</h1>
+              <p>Syndicate Armory System</p>
+            </div>
           </div>
+          <div class="auth-form-heading">
+            <span class="auth-kicker"><i data-lucide="shield-check"></i> PRIVATE ACCESS</span>
+            <h2>Masuk ke sistem</h2>
+            <p>Gunakan akun TON yang terdaftar.</p>
+          </div>
+          <form id="auth-form" onsubmit="handleAuthLogin(event)" class="auth-form">
+            <label class="auth-field">
+              <span>Username</span>
+              <span class="auth-input-shell"><i data-lucide="user-round"></i><input type="text" id="auth-username" placeholder="Username" autocomplete="username"></span>
+            </label>
+            <label class="auth-field">
+              <span>Password</span>
+              <span class="auth-input-shell">
+                <i data-lucide="key-round"></i>
+                <input type="password" id="auth-passcode" placeholder="Password" autocomplete="current-password">
+                <button type="button" onclick="togglePasswordField('auth-passcode', this)" class="password-eye-btn" aria-label="Tampilkan password">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </span>
+            </label>
+            <button type="submit" class="auth-submit"><span>Masuk ke Akun</span><i data-lucide="arrow-up-right"></i></button>
+          </form>
+          <div class="auth-form-footer"><span class="auth-status-dot"></span> Khusus anggota terverifikasi</div>
         </div>
-        <div class="auth-form-heading">
-          <span class="auth-kicker"><i data-lucide="shield-check"></i> PRIVATE ACCESS</span>
-          <h2>Masuk ke sistem</h2>
-          <p>Gunakan akun TON yang terdaftar.</p>
+        <div class="auth-brand-panel">
+          <div class="auth-brand-index">TON <span>/</span> ARMORY</div>
+          <div class="auth-brand-seal"><img src="https://raw.githubusercontent.com/ganzfathur9-web/logo-website-ton-/main/image.png" alt="Lambang The Old Norse"></div>
+          <h2>THE OLD NORSE</h2>
+          <p>Armory &amp; Inventory Management</p>
+          <div class="auth-brand-rule"><span></span><i data-lucide="crosshair"></i><span></span></div>
+          <div class="auth-brand-meta"><span>SECURE SESSION</span><span>TON SYSTEM</span></div>
         </div>
-        <form onsubmit="handleAuthLogin(event)" class="auth-form">
-          <label class="auth-field">
-            <span>Username</span>
-            <span class="auth-input-shell"><i data-lucide="user-round"></i><input type="text" id="auth-username" placeholder="Username" autocomplete="username"></span>
-          </label>
-          <label class="auth-field">
-            <span>Password</span>
-            <span class="auth-input-shell"><i data-lucide="key-round"></i><input type="password" id="auth-passcode" placeholder="Password" autocomplete="current-password"></span>
-          </label>
-          <button type="submit" class="auth-submit"><span>Login Account</span><i data-lucide="arrow-up-right"></i></button>
-        </form>
-        <div class="auth-form-footer"><span class="auth-status-dot"></span> Authorized personnel only</div>
-      </div>
-      <div class="auth-brand-panel">
-        <div class="auth-brand-index">TON <span>/</span> ARMORY</div>
-        <div class="auth-brand-seal"><img src="https://raw.githubusercontent.com/ganzfathur9-web/logo-website-ton-/main/image.png" alt="Lambang The Old Norse"></div>
-        <h2>THE OLD NORSE</h2>
-        <p>Armory &amp; Inventory Management</p>
-        <div class="auth-brand-rule"><span></span><i data-lucide="crosshair"></i><span></span></div>
-        <div class="auth-brand-meta"><span>SECURE SESSION</span><span>TON SYSTEM</span></div>
       </div>
     </div>
   </div>
 
   <!-- MAIN DASHBOARD -->
-  <div id="main-app" class="hidden min-h-screen flex flex-col md:flex-row w-full">
+  <div id="main-app" class="hidden min-h-[100dvh] flex flex-col md:flex-row w-full">
 
-    <!-- TOMBOL MENU MOBILE & BACKDROP -->
-   <button onclick="toggleMobileSidebar()" class="md:hidden fixed top-4 right-4 z-[999] p-2.5 bg-[#131622] border border-[#1e2230] rounded-xl text-white shadow-lg flex items-center justify-center hover:bg-red-600 transition-colors">
-      <i data-lucide="menu" class="w-6 h-6"></i>
-    </button>
-<!-- BACKDROP GELAP MOBILE -->
-<div id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-black/85 z-[997] hidden md:hidden backdrop-blur-md transition-opacity"></div>
+    <!-- MOBILE TOP NAVIGATION BAR (TIDAK MENUTUPI KONTEN) -->
+    <div id="mobile-top-bar" class="md:hidden sticky top-0 z-[60] flex items-center justify-between gap-3 px-4 py-3 bg-[#0e1017]/95 backdrop-blur-md border-b border-[#1e2230]">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/25 flex items-center justify-center shrink-0">
+          <img src="https://raw.githubusercontent.com/ganzfathur9-web/logo-website-ton-/main/image.png" alt="TON" class="w-5 h-5 object-contain">
+        </div>
+        <div class="min-w-0">
+          <p id="mobile-view-title" class="text-xs font-bold text-white truncate">Dashboard</p>
+          <div class="flex items-center gap-1.5 text-[10px] text-zinc-400">
+            <span id="mobile-sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="mobile-sync-label">Connecting...</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="toggleNotificationSound()" data-sound-toggle aria-label="Toggle suara notifikasi" class="p-2 bg-[#131622] border border-[#1e2230] rounded-xl text-emerald-400 hover:text-white transition-colors">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+        <button type="button" onclick="openCartDrawer()" id="mobile-header-cart-btn" class="relative p-2 bg-[#131622] border border-[#1e2230] rounded-xl text-zinc-200 hover:text-white">
+          <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+          <span id="mobile-cart-badge" class="hidden absolute -top-1.5 -right-1.5 bg-red-600 text-white font-bold text-[9px] min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">0</span>
+        </button>
+        <button type="button" onclick="toggleMobileSidebar()" aria-label="Buka menu navigasi" class="p-2 bg-[#131622] border border-[#1e2230] rounded-xl text-white hover:bg-red-600 transition-colors">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
 
-   <!-- SIDEBAR NAVIGATION MENU -->
-<aside id="app-sidebar" class="ton-sidebar fixed md:sticky top-0 left-0 h-screen z-[998] md:z-40 w-[280px] -translate-x-full md:translate-x-0 transition-transform duration-300 bg-[#0e1017] border-r border-[#1e2230] flex flex-col shrink-0 font-sans">  <div class="sidebar-top shrink-0">
+    <!-- BACKDROP GELAP MOBILE -->
+    <div id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-black/80 z-[997] hidden md:hidden backdrop-blur-sm transition-opacity"></div>
+
+    <!-- SIDEBAR NAVIGATION MENU -->
+    <aside id="app-sidebar" class="ton-sidebar fixed top-0 left-0 z-[998] w-[280px] -translate-x-full md:translate-x-0 transition-transform duration-300 bg-[#0e1017] border-r border-[#1e2230] flex flex-col shrink-0 font-sans">  <div class="sidebar-top shrink-0">
     <div class="sidebar-brand">
       <div class="sidebar-brand-mark"><img src="https://raw.githubusercontent.com/ganzfathur9-web/logo-website-ton-/main/image.png" alt="The Old Norse"></div>
       <div class="sidebar-brand-copy"><span class="sidebar-brand-name">THE OLD NORSE</span><span class="sidebar-brand-caption"> </span></div>
@@ -254,12 +300,12 @@
       <button title="Processing Order" aria-label="Processing Order" onclick="switchTab('transaction-process')" data-tab="transaction-process" class="nav-btn w-full text-left py-1.5 px-3 text-zinc-400 hover:text-white text-xs transition flex items-center justify-between rounded-lg gap-1">
         <i data-lucide="clipboard-list" class="w-4 h-4"></i>
         <span class="whitespace-nowrap truncate">Processing Order</span>
-        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+        <span id="sidebar-pending-badge" class="bg-amber-500/15 text-amber-400 text-[10px] px-1.5 py-0.2 rounded font-semibold shrink-0">0</span>
       </button>
       <button title="Release Transaction" aria-label="Release Transaction" onclick="switchTab('release-outstanding')" data-tab="release-outstanding" class="nav-btn w-full text-left py-1.5 px-3 text-zinc-400 hover:text-white text-xs transition flex items-center justify-between rounded-lg gap-1">
         <i data-lucide="wallet-cards" class="w-4 h-4"></i>
         <span class="whitespace-nowrap truncate">Release Transaction</span>
-        <span id="out-waiting-count" class="bg-amber-500/10 text-amber-400 text-[10px] px-1.5 py-0.2 rounded font-semibold shrink-0">0</span>
+        <span id="sidebar-waiting-count" data-waiting-count class="bg-amber-500/10 text-amber-400 text-[10px] px-1.5 py-0.2 rounded font-semibold shrink-0">0</span>
       </button>
     </div>
   </div>
@@ -367,7 +413,7 @@
     </aside>
 
     <!-- MAIN VIEW CONTENT -->
-    <main class="flex-grow bg-[#090a0f] p-6 sm:p-8 overflow-y-auto h-screen relative z-10">
+    <main class="flex-grow bg-[#090a0f] p-4 sm:p-6 md:p-8 min-h-[100dvh] md:h-screen md:overflow-y-auto relative z-10 pb-24 md:pb-8">
       
       <!-- BANNER LOCKDOWN -->
       <div id="lockdown-warning-banner" class="hidden mb-6 bg-red-500/10 border border-red-500/30 rounded-2xl p-4 flex items-center justify-between gap-4">
@@ -382,19 +428,24 @@
         </div>
       </div>
 
-      <header class="flex flex-col md:flex-row items-start md:items-center justify-between border-b border-[#1e2230] pb-5 mb-8 gap-4">
+      <header class="flex flex-col md:flex-row items-start md:items-center justify-between border-b border-[#1e2230] pb-4 sm:pb-5 mb-6 sm:mb-8 gap-3 sm:gap-4">
   <div class="flex items-center gap-3.5">
     <div>
-      <h1 class="text-xl font-bold text-white tracking-tight flex items-center gap-2.5" id="view-title">
+      <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight flex items-center gap-2.5" id="view-title">
         <i data-lucide="layout-dashboard" class="w-5 h-5 text-amber-400 inline"></i> Dashboard
       </h1>
       <p class="text-xs text-zinc-400 mt-0.5" id="view-subtitle">Ringkasan detail identitas, rank, dan operasional vault The Old Norse.</p>
     </div>
   </div>
 
-  <div class="flex items-center gap-3">
-    <span class="px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-full text-xs font-medium flex items-center gap-2">
-      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Log Active
+  <div class="flex items-center gap-2.5 flex-wrap">
+    <button type="button" onclick="toggleNotificationSound()" data-sound-toggle class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#131622] border border-[#1e2230] hover:border-zinc-500 text-emerald-400 rounded-full text-xs font-medium transition">
+      <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+      <span data-sound-label>Suara Aktif</span>
+    </button>
+    <span id="firebase-status-badge" class="px-3 py-1.5 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-full text-xs font-medium flex items-center gap-2">
+      <span id="firebase-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+      <span id="firebase-status-text">Menghubungkan...</span>
     </span>
   </div>
 </header>
@@ -443,10 +494,13 @@
       <input type="text" id="laundry-washer-name" placeholder="Nama Member" class="w-full bg-[#0e1017] border border-[#1e2230] text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-zinc-500/50 transition">
     </div>
     
-    <!-- 6. SUBMIT -->
-    <div class="flex items-end">
-      <button onclick="submitLaundryJob()" class="h-[46px] px-6 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-sm transition-all shadow-lg shadow-emerald-600/20">
+    <!-- 6. SUBMIT & EXPORT -->
+    <div class="flex items-end gap-2 w-full sm:w-auto">
+      <button onclick="submitLaundryJob()" class="flex-1 sm:flex-initial h-[46px] px-5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-sm transition-all shadow-lg shadow-emerald-600/20">
         Submit Record
+      </button>
+      <button onclick="exportLaundryCSV()" class="h-[46px] px-4 bg-[#0e1017] hover:bg-[#1e2230] border border-[#1e2230] text-zinc-300 hover:text-white font-semibold rounded-xl text-xs transition flex items-center gap-1.5" title="Export CSV">
+        <i data-lucide="download" class="w-4 h-4"></i> CSV
       </button>
     </div>
   </div>
@@ -454,7 +508,7 @@
   <!-- TABLE CONTAINER -->
   <div class="bg-[#131622] rounded-2xl border border-[#1e2230] overflow-hidden shadow-sm">
     <div class="overflow-x-auto">
-      <table class="w-full text-left text-sm whitespace-nowrap">
+      <table class="responsive-card-table w-full text-left text-sm whitespace-nowrap">
         <thead class="bg-[#0e1017] text-zinc-500 text-[10px] uppercase font-bold tracking-wider border-b border-[#1e2230]">
           <tr>
             <th class="p-4 pl-5">Ref ID</th>
@@ -555,45 +609,45 @@
             
             <div class="bg-[#0e1017] p-5 rounded-2xl border border-[#1e2230] flex flex-col justify-between">
               <div class="flex items-center justify-between pb-3 mb-3 border-b border-[#1e2230]">
-                <span class="text-xs font-semibold text-zinc-400">Top Resident Spender</span>
+                <span class="text-xs font-semibold text-zinc-400">Pembeli Tertinggi</span>
                 <div class="p-1.5 bg-amber-500/10 text-amber-400 rounded-lg"><i data-lucide="crown" class="w-4 h-4"></i></div>
               </div>
               <div>
-                <div id="hq-top-spender-name" class="text-lg font-bold text-white truncate">None</div>
+                <div id="hq-top-spender-name" class="text-lg font-bold text-white truncate">Belum ada</div>
                 <div id="hq-top-spender-val" class="text-xs text-amber-400 font-medium mt-0.5">$0 <span class="text-zinc-500 font-normal">total</span></div>
               </div>
             </div>
 
             <div class="bg-[#0e1017] p-5 rounded-2xl border border-[#1e2230] flex flex-col justify-between">
               <div class="flex items-center justify-between pb-3 mb-3 border-b border-[#1e2230]">
-                <span class="text-xs font-semibold text-zinc-400">Total Expenditure per Person</span>
+                <span class="text-xs font-semibold text-zinc-400">Total Belanja Anggota</span>
                 <div class="p-1.5 bg-purple-500/10 text-purple-400 rounded-lg"><i data-lucide="building-2" class="w-4 h-4"></i></div>
               </div>
               <div>
                 <div id="hq-org-spending" class="text-2xl font-bold font-tech text-white">$0</div>
-                <div class="text-[11px] text-zinc-500 mt-0.5">All transactions completed.</div>
+                <div class="text-[11px] text-zinc-500 mt-0.5">Seluruh transaksi selesai.</div>
               </div>
             </div>
 
             <div class="bg-[#0e1017] p-5 rounded-2xl border border-[#1e2230] flex flex-col justify-between">
               <div class="flex items-center justify-between pb-3 mb-3 border-b border-[#1e2230]">
-                <span class="text-xs font-semibold text-zinc-400">Crafting Activities</span>
+                <span class="text-xs font-semibold text-zinc-400">Aktivitas Crafting / Scrap</span>
                 <div class="p-1.5 bg-emerald-500/10 text-emerald-400 rounded-lg"><i data-lucide="cpu" class="w-4 h-4"></i></div>
               </div>
               <div>
-                <div class="text-base font-bold text-white truncate">None</div>
-                <div class="text-[11px] text-zinc-500 mt-0.5">There are no crafting logs yet.</div>
+                <div id="hq-crafting-latest" class="text-base font-bold text-white truncate">Belum ada</div>
+                <div id="hq-crafting-sub" class="text-[11px] text-zinc-500 mt-0.5 truncate">Belum ada catatan scrap.</div>
               </div>
             </div>
 
             <div class="bg-[#0e1017] p-5 rounded-2xl border border-[#1e2230] flex flex-col justify-between">
               <div class="flex items-center justify-between pb-3 mb-3 border-b border-[#1e2230]">
-                <span class="text-xs font-semibold text-zinc-400">Critical Stock Alert</span>
+                <span class="text-xs font-semibold text-zinc-400">Peringatan Stok Kritis</span>
                 <div class="p-1.5 bg-red-500/10 text-red-500 rounded-lg"><i data-lucide="alert-triangle" class="w-4 h-4"></i></div>
               </div>
               <div>
                 <div id="hq-critical-stock" class="text-2xl font-bold font-tech text-white">0</div>
-                <div class="text-[11px] text-zinc-500 mt-0.5">All stock is secure.</div>
+                <div id="hq-critical-sub" class="text-[11px] text-zinc-500 mt-0.5">Semua stok dalam kondisi aman.</div>
               </div>
             </div>
 
@@ -754,7 +808,7 @@
           </div>
 
           <div class="bg-[#0e1017] border border-[#1e2230] rounded-2xl overflow-x-auto shadow-sm">
-            <table class="w-full text-left border-collapse min-w-[950px]">
+            <table class="responsive-card-table w-full text-left border-collapse min-w-[950px]">
               <thead>
                 <tr class="border-b border-[#1e2230] text-zinc-500 font-semibold text-[11px] uppercase bg-[#131622]">
                   <th class="p-4">TXID</th>
@@ -855,28 +909,28 @@
               </div>
             </div>
 
-            <div class="flex justify-between items-center mb-4 text-xs font-semibold">
-              <div class="w-72">
-                <input type="text" placeholder="Search for Order ID..." class="w-full bg-[#131622] border border-[#1e2230] text-zinc-300 px-3.5 py-2 rounded-xl focus:outline-none focus:border-red-500">
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4 text-xs font-semibold">
+              <div class="w-full sm:w-72">
+                <input type="text" id="out-search-input" oninput="renderReleaseOutstanding()" placeholder="Search Order ID or Buyer..." class="w-full bg-[#131622] border border-[#1e2230] text-zinc-300 px-3.5 py-2 rounded-xl focus:outline-none focus:border-red-500">
               </div>
-              <div id="outstanding-action-bar" class="flex gap-2">
+              <div id="outstanding-action-bar" class="flex flex-wrap gap-2">
                 <button onclick="releaseAllOutstanding()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl uppercase transition shadow-sm"><i data-lucide="dollar-sign" class="w-3.5 h-3.5 inline"></i> Release All</button>
                 <button onclick="updateDashboardData()" class="bg-[#131622] border border-[#1e2230] hover:text-white text-zinc-400 px-4 py-2 rounded-xl uppercase transition"><i data-lucide="refresh-cw" class="w-3.5 h-3.5 inline"></i> Refresh</button>
               </div>
             </div>
 
             <div class="overflow-x-auto border border-[#1e2230] rounded-xl">
-              <table class="w-full text-left text-xs">
+              <table class="responsive-card-table w-full text-left text-xs">
                 <thead class="bg-[#131622] text-zinc-500 font-semibold uppercase border-b border-[#1e2230] text-[11px]">
                   <tr>
                     <th class="p-3.5 w-8"><input type="checkbox" class="rounded bg-zinc-800 border-[#1e2230]"></th>
-                    <th class="p-3.5">Approval Date</th>
+                    <th class="p-3.5">Tanggal</th>
                     <th class="p-3.5">Order ID</th>
-                    <th class="p-3.5">Name</th>
-                    <th class="p-3.5">Item Cut</th>
-                    <th class="p-3.5">Approved by</th>
-                    <th class="p-3.5">Held Balance</th>
-                    <th class="p-3.5 text-right">Action</th>
+                    <th class="p-3.5">Pembeli</th>
+                    <th class="p-3.5">Item</th>
+                    <th class="p-3.5">Disetujui</th>
+                    <th class="p-3.5">Saldo Tertahan</th>
+                    <th class="p-3.5 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="release-outstanding-table" class="divide-y divide-[#1e2230]"></tbody>
@@ -893,9 +947,14 @@
                 <h2 class="text-base font-bold text-white">Transaction History & Cash Flow</h2>
                 <p class="text-xs text-zinc-400 mt-0.5">Complete history of cash inflows and outflows for The Old Norse</p>
               </div>
-              <button onclick="renderVaultHistory(true)" class="flex items-center gap-1.5 px-4 py-2 bg-[#131622] border border-[#1e2230] hover:border-zinc-500 text-zinc-300 hover:text-white text-xs font-semibold rounded-xl transition">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-emerald-400"></i> Refresh History
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="exportVaultHistoryCSV()" class="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600/15 border border-emerald-500/30 hover:bg-emerald-600 text-emerald-400 hover:text-white text-xs font-semibold rounded-xl transition">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+                </button>
+                <button onclick="renderVaultHistory(true)" class="flex items-center gap-1.5 px-4 py-2 bg-[#131622] border border-[#1e2230] hover:border-zinc-500 text-zinc-300 hover:text-white text-xs font-semibold rounded-xl transition">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-emerald-400"></i> Refresh History
+                </button>
+              </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -936,13 +995,18 @@
   </div>
 </div>
 
-            <div class="flex flex-col sm:flex-row justify-between items-center gap-3 bg-[#131622] p-3.5 rounded-xl border border-[#1e2230] text-xs">
-              <div class="relative w-full sm:w-80">
+            <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 bg-[#131622] p-3.5 rounded-xl border border-[#1e2230] text-xs">
+              <div class="relative w-full sm:w-72">
                 <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                 <input type="text" id="hist-search-input" oninput="renderVaultHistory()" placeholder="Search for TXID or Name..." class="w-full bg-[#0e1017] border border-[#1e2230] rounded-xl pl-9 pr-3 py-1.5 text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500">
               </div>
-              <div class="flex items-center gap-2 w-full sm:w-auto font-semibold">
-                <span class="text-zinc-400">Status Filters:</span>
+              <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto font-semibold">
+                <select id="hist-date-filter" onchange="renderVaultHistory()" class="bg-[#0e1017] border border-[#1e2230] rounded-xl px-3 py-1.5 text-zinc-300 focus:outline-none focus:border-emerald-500">
+                  <option value="ALL">All Dates</option>
+                  <option value="TODAY">Hari Ini</option>
+                  <option value="7D">7 Hari Terakhir</option>
+                  <option value="30D">30 Hari Terakhir</option>
+                </select>
                 <select id="hist-status-filter" onchange="renderVaultHistory()" class="bg-[#0e1017] border border-[#1e2230] rounded-xl px-3 py-1.5 text-zinc-300 focus:outline-none focus:border-emerald-500">
                   <option value="ALL">Full History</option>
                   <option value="Approved">Approved / Inflow ($)</option>
@@ -953,17 +1017,17 @@
             </div>
 
             <div class="overflow-x-auto border border-[#1e2230] rounded-xl">
-              <table class="w-full text-left text-xs">
+              <table class="responsive-card-table w-full text-left text-xs">
                 <thead class="bg-[#131622] text-zinc-500 font-semibold uppercase border-b border-[#1e2230] text-[11px]">
                   <tr>
-                    <th class="p-3.5">Time</th>
+                    <th class="p-3.5">Waktu</th>
                     <th class="p-3.5">TXID</th>
-                    <th class="p-3.5">Name</th>
+                    <th class="p-3.5">Pembeli</th>
                     <th class="p-3.5">Rank</th>
-                    <th class="p-3.5">Ordered items</th>
-                    <th class="p-3.5">Total Amount</th>
+                    <th class="p-3.5">Item Dipesan</th>
+                    <th class="p-3.5">Total</th>
                     <th class="p-3.5">Status</th>
-                    <th class="p-3.5 text-right">Authorized By</th>
+                    <th class="p-3.5 text-right">Otorisasi</th>
                   </tr>
                 </thead>
                 <tbody id="vault-history-table" class="divide-y divide-[#1e2230]"></tbody>
@@ -1047,9 +1111,10 @@
                   <p class="text-xs text-zinc-400 mt-0.5">Official records of scrap iron material intake and usage for crafting.</p>
                 </div>
               </div>
-              <div id="scrap-action-bar" class="flex gap-2 text-xs font-semibold">
+              <div id="scrap-action-bar" class="flex flex-wrap gap-2 text-xs font-semibold">
                 <button onclick="addScrapLog('IN')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl flex items-center gap-1.5 transition shadow-sm"><i data-lucide="plus" class="w-4 h-4"></i> Record Income</button>
                 <button onclick="addScrapLog('OUT')" class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-xl flex items-center gap-1.5 transition shadow-sm"><i data-lucide="minus" class="w-4 h-4"></i> Record Expenses</button>
+                <button onclick="exportMetalScrapCSV()" class="bg-[#131622] border border-[#1e2230] hover:border-zinc-500 text-zinc-300 hover:text-white px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition"><i data-lucide="download" class="w-4 h-4"></i> CSV</button>
               </div>
             </div>
 
@@ -1092,14 +1157,14 @@
             </div>
 
             <div class="overflow-x-auto border border-[#1e2230] rounded-xl shadow-sm">
-              <table class="w-full text-left text-xs">
+              <table class="responsive-card-table w-full text-left text-xs">
                 <thead class="bg-[#131622] text-zinc-500 font-semibold uppercase border-b border-[#1e2230] text-[11px]">
                   <tr>
-                    <th class="p-3.5">Date & Time</th>
-                    <th class="p-3.5">Type Logs</th>
-                    <th class="p-3.5">Amount (Qty)</th>
-                    <th class="p-3.5">Explanation / Reason</th>
-                    <th class="p-3.5 text-right">Recorded by</th>
+                    <th class="p-3.5">Tanggal & Waktu</th>
+                    <th class="p-3.5">Tipe Log</th>
+                    <th class="p-3.5">Jumlah (Qty)</th>
+                    <th class="p-3.5">Keterangan / Alasan</th>
+                    <th class="p-3.5 text-right">Dicatat Oleh</th>
                   </tr>
                 </thead>
                 <tbody id="metal-scrap-table" class="divide-y divide-[#1e2230]"></tbody>
@@ -1120,9 +1185,13 @@
                 </div>
               </div>
               
-              <div class="w-48">
-                <select id="catalog-filter-dropdown" onchange="switchCatalogTab(this.value)" class="w-full bg-[#131622] border border-[#1e2230] text-white font-semibold px-3 py-2 rounded-xl text-xs focus:outline-none focus:border-red-500 transition">
-                  <option value="All"selected>All Members</option>
+              <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                <div class="relative w-full sm:w-52">
+                  <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="roster-search-input" oninput="renderTonCatalog()" placeholder="Cari nama / rank..." class="w-full bg-[#131622] border border-[#1e2230] text-white pl-8 pr-3 py-2 rounded-xl text-xs focus:outline-none focus:border-red-500 transition">
+                </div>
+                <select id="catalog-filter-dropdown" onchange="switchCatalogTab(this.value)" class="w-full sm:w-44 bg-[#131622] border border-[#1e2230] text-white font-semibold px-3 py-2 rounded-xl text-xs focus:outline-none focus:border-red-500 transition">
+                  <option value="All" selected>All Members</option>
                   <option value="Internal">Internal</option>
                   <option value="Family">Family</option>
                 </select>
@@ -1166,6 +1235,9 @@
                 <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 mb-1">
                   <h3 id="profile-name" class="text-xl font-bold text-white uppercase tracking-wide">USER</h3>
                   <span id="profile-rank-badge" class="px-2.5 py-0.5 bg-red-500/10 text-red-400 border border-red-500/20 rounded-full text-xs font-semibold uppercase">SOLDIERS</span>
+                  <button id="change-pwd-btn-force" type="button" onclick="promptChangePasswordModal()" class="hidden inline-flex items-center gap-1.5 text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-3 py-1 rounded-lg hover:bg-amber-500 hover:text-black transition shadow-sm uppercase font-bold">
+                    <i data-lucide="key" class="w-3.5 h-3.5"></i> Ganti Password
+                  </button>
                 </div>
                 <p id="profile-role-detail" class="text-xs text-zinc-400 font-medium">Authorized Member Dossier</p>
                 <p id="profile-group-name" class="text-xs text-red-400 font-medium mt-1">The Old Norse Syndicate Group</p>
@@ -1191,8 +1263,9 @@
                   <option value="Moderator">Moderator</option>
                   <option value="Don">Don</option>
                   <option value="Underboss">Underboss</option>
-                  <option value="Bisnis">Bisnis</option>
                   <option value="Consigliere">Consigliere</option>
+                  <option value="Bisnis">Bisnis</option>
+                  <option value="Hood father">Hood father</option>
                   <option value="Captain">Captain</option>
                   <option value="Capo">Capo</option>
                   <option value="Soldiers">Soldiers</option>
@@ -1347,7 +1420,12 @@
                 </div>
                 <div class="account-batch-field">
                   <label for="new-bisnis-pass">Password Custom</label>
-                  <input type="password" id="new-bisnis-pass" autocomplete="new-password" placeholder="Masukkan password" class="account-batch-input">
+                  <div class="relative flex items-center">
+                    <input type="password" id="new-bisnis-pass" autocomplete="new-password" placeholder="Masukkan password" class="account-batch-input pr-10">
+                    <button type="button" onclick="togglePasswordField('new-bisnis-pass', this)" class="password-eye-btn absolute right-2.5" aria-label="Tampilkan password">
+                      <i data-lucide="eye" class="w-4 h-4"></i>
+                    </button>
+                  </div>
                 </div>
                 <div class="account-batch-field">
                   <label for="new-bisnis-rank">Rank Assigned <span>Shared</span></label>
@@ -1359,6 +1437,7 @@
                     <option value="Bisnis">Bisnis</option>
                     <option value="Hood father">Hood father</option>
                     <option value="Captain">Captain</option>
+                    <option value="Capo">Capo</option>
                     <option value="Soldiers">Soldiers</option>
                     <option value="Associates">Associates</option>
                   </select>
@@ -1375,12 +1454,12 @@
             <div class="space-y-3">
               <span class="text-xs font-bold text-white uppercase tracking-wider block">Daftar Akun Custom Aktif</span>
               <div class="overflow-x-auto border border-[#1e2230] rounded-xl shadow-sm">
-                <table class="w-full text-left text-xs">
+                <table class="responsive-card-table w-full text-left text-xs">
                   <thead class="bg-[#131622] text-zinc-500 font-semibold uppercase border-b border-[#1e2230] text-[11px]">
                     <tr>
                       <th class="p-3.5">USERNAME LOGIN</th>
                       <th class="p-3.5">PASSWORD CUSTOM</th>
-                      <th class="p-3.5">RANK ASSIGNED</th>
+                      <th class="p-3.5">RANK</th>
                       <th class="p-3.5 text-right">AKSI</th>
                     </tr>
                   </thead>
@@ -1489,223 +1568,255 @@
 
       </div>
     </main>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR -->
+    <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-[70] bg-[#0e1017]/95 backdrop-blur-md border-t border-[#1e2230] px-2 py-1.5 flex items-center justify-around">
+      <button type="button" onclick="switchTab('admin-dashboard')" data-mobile-tab="admin-dashboard" class="mobile-bottom-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-zinc-400">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        <span class="text-[10px] font-semibold">Home</span>
+      </button>
+      <button type="button" onclick="switchTab('weapon-shop')" data-mobile-tab="weapon-shop" class="mobile-bottom-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-zinc-400">
+        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+        <span class="text-[10px] font-semibold">Market</span>
+      </button>
+      <button type="button" onclick="switchTab('my-orders')" data-mobile-tab="my-orders" class="mobile-bottom-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-zinc-400">
+        <i data-lucide="clock" class="w-4 h-4"></i>
+        <span class="text-[10px] font-semibold">Orders</span>
+      </button>
+      <button type="button" onclick="switchTab('internal-board')" data-mobile-tab="internal-board" class="mobile-bottom-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-zinc-400">
+        <i data-lucide="message-square" class="w-4 h-4"></i>
+        <span class="text-[10px] font-semibold">Board</span>
+      </button>
+      <button type="button" onclick="toggleMobileSidebar()" class="mobile-bottom-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-zinc-400 relative">
+        <i data-lucide="menu" class="w-4 h-4"></i>
+        <span class="text-[10px] font-semibold">Menu</span>
+        <span id="mobile-pending-dot" class="hidden absolute top-0.5 right-1.5 w-2 h-2 rounded-full bg-amber-400"></span>
+      </button>
+    </nav>
   </div>
 
   <!-- WADAH TOAST NOTIFICATION -->
-  <div id="toast-container" class="fixed bottom-6 right-6 z-[200] flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-[1100] flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- CUSTOM CONFIRM MODAL -->
-  <div id="custom-confirm-backdrop" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[250] hidden flex items-center justify-center p-4 transition-opacity">
-    <div id="custom-confirm-box" class="w-full max-w-sm bg-[#0e1017] border border-[#1e2230] rounded-2xl shadow-2xl p-6 text-center relative overflow-hidden transform scale-95 opacity-0 transition-all duration-200 font-sans">
-      <div class="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-4 text-red-500">
-        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
-      </div>
-      <h3 id="custom-confirm-title" class="text-base font-bold text-white uppercase tracking-wider mb-2">Konfirmasi Tindakan</h3>
-      <p id="custom-confirm-message" class="text-xs text-zinc-400 leading-relaxed mb-6">Are you sure you want to proceed with this action? Deleted data cannot be recovered.</p>
-      <div class="grid grid-cols-2 gap-3 font-semibold text-xs uppercase">
-        <button onclick="closeCustomConfirm()" class="w-full py-2.5 bg-[#131622] hover:bg-[#1e2230] text-zinc-300 hover:text-white rounded-xl transition">
-          Cancel
-        </button>
-        <button id="custom-confirm-btn-yes" class="w-full py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-xl shadow-lg shadow-red-600/20 transition">
-          Yes, go ahead.
-        </button>
+  <div id="custom-confirm-backdrop" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[1050] hidden overflow-y-auto p-4 transition-opacity">
+    <div class="min-h-full flex items-center justify-center">
+      <div id="custom-confirm-box" class="w-full max-w-sm bg-[#0e1017] border border-[#1e2230] rounded-2xl shadow-2xl p-6 text-center relative max-h-[90dvh] overflow-y-auto transform scale-95 opacity-0 transition-all duration-200 font-sans">
+        <div class="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-4 text-red-500">
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+        <h3 id="custom-confirm-title" class="text-base font-bold text-white uppercase tracking-wider mb-2">Konfirmasi Tindakan</h3>
+        <p id="custom-confirm-message" class="text-xs text-zinc-400 leading-relaxed mb-6">Are you sure you want to proceed with this action? Deleted data cannot be recovered.</p>
+        <div class="grid grid-cols-2 gap-3 font-semibold text-xs uppercase">
+          <button onclick="closeCustomConfirm()" class="w-full py-2.5 bg-[#131622] hover:bg-[#1e2230] text-zinc-300 hover:text-white rounded-xl transition">
+            Batal
+          </button>
+          <button id="custom-confirm-btn-yes" class="w-full py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-xl shadow-lg shadow-red-600/20 transition">
+            Ya, Lanjutkan
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- ADD ITEM MODAL -->
-  <div id="add-item-modal" class="fixed inset-0 z-[240] bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4 transition-opacity">
-    <div class="w-full max-w-lg bg-[#0e1017] border border-[#1e2230] rounded-2xl shadow-2xl p-6 relative overflow-hidden font-sans">
-      <button onclick="closeAddItemModal()" class="absolute top-5 right-5 text-zinc-500 hover:text-white">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
-      <div class="flex items-center gap-3 mb-6 border-b border-[#1e2230] pb-4">
-        <div class="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-xl">
-          <i data-lucide="package-plus" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <h3 class="font-bold text-white text-base">Add New Item</h3>
-          <p class="text-xs text-zinc-400 mt-0.5">Input new item parameters into the weaponry catalog.</p>
-        </div>
-      </div>
-
-      <div class="space-y-3.5 text-xs">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-zinc-400 font-semibold mb-1">Nama Barang</label>
-            <input type="text" id="new-item-name" placeholder="Example: Tactical AK-47" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl font-medium focus:outline-none focus:border-emerald-500">
-          </div>
-          <div>
-            <label class="block text-zinc-400 font-semibold mb-1">Kategori</label>
-            <select id="new-item-cat" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl font-medium focus:outline-none focus:border-emerald-500">
-              <option value="weapon">Weapon</option>
-              <option value="ammo">Ammo</option>
-              <option value="vest">Vest</option>
-              <option value="durgs">Drugs</option>
-              <option value="attachments">Attachment</option>
-              <option value="tool-heist">Tool Heist</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-zinc-400 font-semibold mb-1">Selling price ($)</label>
-            <input type="number" id="new-item-price" placeholder="150000" class="w-full bg-[#131622] border border-[#1e2230] text-amber-400 px-3 py-2 rounded-xl font-semibold focus:outline-none focus:border-emerald-500">
-          </div>
-          <div>
-            <label class="block text-zinc-400 font-semibold mb-1">Base Price ($)</label>
-            <input type="number" id="new-item-base" placeholder="140000" class="w-full bg-[#131622] border border-[#1e2230] text-zinc-300 px-3 py-2 rounded-xl focus:outline-none focus:border-emerald-500">
-          </div>
-          <div>
-            <label class="block text-zinc-400 font-semibold mb-1">Opening Stock</label>
-            <input type="number" id="new-item-stock" value="10" min="0" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl font-semibold focus:outline-none focus:border-emerald-500">
-          </div>
-        </div>
-
-       <!-- TAMBAHAN BARU: Pilihan Status Ready atau Coming Soon -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-zinc-400 font-semibold mb-1">Availability Status</label>
-            <select id="new-item-status" class="w-full bg-[#131622] border border-[#1e2230] text-emerald-400 px-3 py-2 rounded-xl font-medium focus:outline-none focus:border-emerald-500">
-              <option value="ready">Ready (Available on the market)</option>
-              <option value="coming_soon">Coming Soon (Coming Soon / Locked)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-zinc-400 font-semibold mb-1">Status Batasan (Associates)</label>
-            <select id="new-item-restricted" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl font-medium focus:outline-none focus:border-emerald-500">
-              <option value="true">Restricted (Associates Dilarang Beli)</option>
-              <option value="false">Open (Available for All Ranks)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-zinc-400 font-semibold mb-1">Upload Image (PC/Mobile)</label>
-            <input type="file" id="new-item-file" accept="image/*" onchange="handleNewItemImageUpload(event)" class="w-full bg-[#131622] border border-[#1e2230] text-zinc-300 px-2.5 py-1.5 rounded-xl text-xs">
-          </div>
-          <div>
-            <label class="block text-zinc-400 font-semibold mb-1">Or External Image URL</label>
-            <input type="text" id="new-item-img-url" placeholder="https://images.unsplash.com/..." class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl text-xs focus:outline-none focus:border-emerald-500">
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-zinc-400 font-semibold mb-1">Brief Description</label>
-          <input type="text" id="new-item-desc" placeholder="Details regarding specifications or product highlights..." class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl focus:outline-none focus:border-emerald-500">
-        </div>
-      </div>
-
-      <div class="mt-6 pt-4 border-t border-[#1e2230] flex justify-end gap-3 font-semibold text-xs uppercase">
-        <button onclick="closeAddItemModal()" class="px-5 py-2.5 bg-[#131622] hover:bg-[#1e2230] text-zinc-300 hover:text-white rounded-xl transition">
-          Cancel
+  <div id="add-item-modal" class="fixed inset-0 z-[1020] bg-black/80 backdrop-blur-md hidden overflow-y-auto p-4 transition-opacity">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="w-full max-w-lg bg-[#0e1017] border border-[#1e2230] rounded-2xl shadow-2xl p-5 sm:p-6 relative max-h-[90dvh] overflow-y-auto scrollbar-thin font-sans">
+        <button onclick="closeAddItemModal()" class="absolute top-5 right-5 text-zinc-500 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
-        <button onclick="submitNewItem()" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-lg shadow-emerald-600/20 transition flex items-center gap-1.5">
-          <i data-lucide="check" class="w-4 h-4"></i> Save & Add
-        </button>
+        <div class="flex items-center gap-3 mb-6 border-b border-[#1e2230] pb-4 pr-8">
+          <div class="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-xl shrink-0">
+            <i data-lucide="package-plus" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-base">Add New Item</h3>
+            <p class="text-xs text-zinc-400 mt-0.5">Input new item parameters into the weaponry catalog.</p>
+          </div>
+        </div>
+
+        <div class="space-y-3.5 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-zinc-400 font-semibold mb-1">Nama Barang</label>
+              <input type="text" id="new-item-name" placeholder="Example: Tactical AK-47" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl font-medium focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-zinc-400 font-semibold mb-1">Kategori</label>
+              <select id="new-item-cat" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl font-medium focus:outline-none focus:border-emerald-500">
+                <option value="weapon">Weapon</option>
+                <option value="ammo">Ammo</option>
+                <option value="vest">Vest</option>
+                <option value="durgs">Drugs</option>
+                <option value="attachments">Attachment</option>
+                <option value="tool-heist">Tool Heist</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-zinc-400 font-semibold mb-1">Selling price ($)</label>
+              <input type="number" id="new-item-price" placeholder="150000" class="w-full bg-[#131622] border border-[#1e2230] text-amber-400 px-3 py-2 rounded-xl font-semibold focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-zinc-400 font-semibold mb-1">Base Price ($)</label>
+              <input type="number" id="new-item-base" placeholder="140000" class="w-full bg-[#131622] border border-[#1e2230] text-zinc-300 px-3 py-2 rounded-xl focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-zinc-400 font-semibold mb-1">Opening Stock</label>
+              <input type="number" id="new-item-stock" value="10" min="0" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl font-semibold focus:outline-none focus:border-emerald-500">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-zinc-400 font-semibold mb-1">Availability Status</label>
+              <select id="new-item-status" class="w-full bg-[#131622] border border-[#1e2230] text-emerald-400 px-3 py-2 rounded-xl font-medium focus:outline-none focus:border-emerald-500">
+                <option value="ready">Ready (Available on the market)</option>
+                <option value="pre_order" class="text-purple-400 font-bold">Pre-Order (PO)</option>
+                <option value="coming_soon">Coming Soon (Locked)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-zinc-400 font-semibold mb-1">Status Batasan (Associates)</label>
+              <select id="new-item-restricted" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl font-medium focus:outline-none focus:border-emerald-500">
+                <option value="true">Restricted (Associates Dilarang Beli)</option>
+                <option value="false">Open (Available for All Ranks)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-zinc-400 font-semibold mb-1">Upload Image (PC/Mobile)</label>
+              <input type="file" id="new-item-file" accept="image/*" onchange="handleNewItemImageUpload(event)" class="w-full bg-[#131622] border border-[#1e2230] text-zinc-300 px-2.5 py-1.5 rounded-xl text-xs">
+            </div>
+            <div>
+              <label class="block text-zinc-400 font-semibold mb-1">Or External Image URL</label>
+              <input type="text" id="new-item-img-url" placeholder="https://images.unsplash.com/..." class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl text-xs focus:outline-none focus:border-emerald-500">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-zinc-400 font-semibold mb-1">Brief Description</label>
+            <input type="text" id="new-item-desc" placeholder="Details regarding specifications or product highlights..." class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl focus:outline-none focus:border-emerald-500">
+          </div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-[#1e2230] flex justify-end gap-3 font-semibold text-xs uppercase">
+          <button onclick="closeAddItemModal()" class="px-5 py-2.5 bg-[#131622] hover:bg-[#1e2230] text-zinc-300 hover:text-white rounded-xl transition">
+            Cancel
+          </button>
+          <button onclick="submitNewItem()" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-lg shadow-emerald-600/20 transition flex items-center gap-1.5">
+            <i data-lucide="check" class="w-4 h-4"></i> Save & Add
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
-<!-- EDIT ITEM MODAL -->
-  <div id="edit-item-modal" class="fixed inset-0 z-[240] bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4 transition-opacity">
-    <div class="w-full max-w-lg bg-[#0e1017] border border-[#1e2230] rounded-2xl shadow-2xl p-6 relative overflow-hidden font-sans">
-      <button onclick="closeEditItemModal()" class="absolute top-5 right-5 text-zinc-500 hover:text-white">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
-      <div class="flex items-center gap-3 mb-6 border-b border-[#1e2230] pb-4">
-        <div class="p-2.5 bg-blue-500/10 text-blue-400 rounded-xl">
-          <i data-lucide="edit-3" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <h3 class="font-bold text-white text-base">Edit Detail Barang</h3>
-          <p class="text-xs text-zinc-400 mt-0.5">Perbarui harga jual, stok, foto, atau ubah status menjadi Coming Soon</p>
-        </div>
-      </div>
-
-      <div class="space-y-3.5 text-xs">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-zinc-400 font-semibold mb-1">Nama Barang</label>
-            <input type="text" id="edit-item-name" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl font-medium focus:outline-none focus:border-blue-500">
-          </div>
-          <div>
-            <label class="block text-zinc-400 font-semibold mb-1">Kategori</label>
-            <select id="edit-item-cat" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl font-medium focus:outline-none focus:border-blue-500">
-              <option value="weapon">WEAPON (Senjata)</option>
-              <option value="ammo">AMMO (Amunisi)</option>
-              <option value="vest">VEST (Pelindung)</option>
-              <option value="attachments">ATTACHMENTS</option>
-              <option value="durgs">DRUGS / PACKAGE</option>
-              <option value="tool-heist">TOOL HEIST</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-zinc-400 font-semibold mb-1">Harga Jual ($)</label>
-            <input type="number" id="edit-item-price" class="w-full bg-[#131622] border border-[#1e2230] text-amber-400 px-3 py-2 rounded-xl font-semibold focus:outline-none focus:border-blue-500">
-          </div>
-          <div>
-            <label class="block text-zinc-400 font-semibold mb-1">Base Price ($)</label>
-            <input type="number" id="edit-item-base" class="w-full bg-[#131622] border border-[#1e2230] text-zinc-300 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500">
-          </div>
-          <div>
-            <label class="block text-zinc-400 font-semibold mb-1">Stok Saat Ini</label>
-            <input type="number" id="edit-item-stock" min="0" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl font-semibold focus:outline-none focus:border-blue-500">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-zinc-400 font-semibold mb-1">Status Ketersediaan</label>
-            <select id="edit-item-status" class="w-full bg-[#131622] border border-[#1e2230] text-blue-400 px-3 py-2 rounded-xl font-medium focus:outline-none focus:border-blue-500">
-              <option value="ready">Ready (Tersedia)</option>
-              <option value="coming_soon">Coming Soon (Locked)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-zinc-400 font-semibold mb-1">Status Batasan</label>
-            <select id="edit-item-restricted" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl font-medium focus:outline-none focus:border-blue-500">
-              <option value="true">Restricted (Associates Dilarang)</option>
-              <option value="false">Terbuka Untuk Semua</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-zinc-400 font-semibold mb-1">Ganti Foto (PC/HP)</label>
-            <input type="file" id="edit-item-file" accept="image/*" onchange="handleEditItemImageUpload(event)" class="w-full bg-[#131622] border border-[#1e2230] text-zinc-300 px-2.5 py-1.5 rounded-xl text-xs">
-          </div>
-          <div>
-            <label class="block text-zinc-400 font-semibold mb-1">Atau URL Foto Eksternal</label>
-            <input type="text" id="edit-item-img-url" placeholder="Kosongkan jika foto tidak diganti..." class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl text-xs focus:outline-none focus:border-blue-500">
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-zinc-400 font-semibold mb-1">Deskripsi Singkat</label>
-          <input type="text" id="edit-item-desc" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500">
-        </div>
-      </div>
-
-      <div class="mt-6 pt-4 border-t border-[#1e2230] flex justify-end gap-3 font-semibold text-xs uppercase">
-        <button onclick="closeEditItemModal()" class="px-5 py-2.5 bg-[#131622] hover:bg-[#1e2230] text-zinc-300 hover:text-white rounded-xl transition">
-          Cancel
+  <!-- EDIT ITEM MODAL -->
+  <div id="edit-item-modal" class="fixed inset-0 z-[1020] bg-black/80 backdrop-blur-md hidden overflow-y-auto p-4 transition-opacity">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="w-full max-w-lg bg-[#0e1017] border border-[#1e2230] rounded-2xl shadow-2xl p-5 sm:p-6 relative max-h-[90dvh] overflow-y-auto scrollbar-thin font-sans">
+        <button onclick="closeEditItemModal()" class="absolute top-5 right-5 text-zinc-500 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
-        <button onclick="submitEditItem()" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl shadow-lg shadow-blue-600/20 transition flex items-center gap-1.5">
-          <i data-lucide="check" class="w-4 h-4"></i> Simpan Perubahan
-        </button>
+        <div class="flex items-center gap-3 mb-6 border-b border-[#1e2230] pb-4 pr-8">
+          <div class="p-2.5 bg-blue-500/10 text-blue-400 rounded-xl shrink-0">
+            <i data-lucide="edit-3" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-base">Edit Detail Barang</h3>
+            <p class="text-xs text-zinc-400 mt-0.5">Perbarui harga jual, stok, foto, atau ubah status menjadi Coming Soon / PO</p>
+          </div>
+        </div>
+
+        <div class="space-y-3.5 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-zinc-400 font-semibold mb-1">Nama Barang</label>
+              <input type="text" id="edit-item-name" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl font-medium focus:outline-none focus:border-blue-500">
+            </div>
+            <div>
+              <label class="block text-zinc-400 font-semibold mb-1">Kategori</label>
+              <select id="edit-item-cat" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl font-medium focus:outline-none focus:border-blue-500">
+                <option value="weapon">WEAPON (Senjata)</option>
+                <option value="ammo">AMMO (Amunisi)</option>
+                <option value="vest">VEST (Pelindung)</option>
+                <option value="attachments">ATTACHMENTS</option>
+                <option value="durgs">DRUGS / PACKAGE</option>
+                <option value="tool-heist">TOOL HEIST</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-zinc-400 font-semibold mb-1">Harga Jual ($)</label>
+              <input type="number" id="edit-item-price" class="w-full bg-[#131622] border border-[#1e2230] text-amber-400 px-3 py-2 rounded-xl font-semibold focus:outline-none focus:border-blue-500">
+            </div>
+            <div>
+              <label class="block text-zinc-400 font-semibold mb-1">Base Price ($)</label>
+              <input type="number" id="edit-item-base" class="w-full bg-[#131622] border border-[#1e2230] text-zinc-300 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500">
+            </div>
+            <div>
+              <label class="block text-zinc-400 font-semibold mb-1">Stok Saat Ini</label>
+              <input type="number" id="edit-item-stock" min="0" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl font-semibold focus:outline-none focus:border-blue-500">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-zinc-400 font-semibold mb-1">Status Ketersediaan</label>
+              <select id="edit-item-status" class="w-full bg-[#131622] border border-[#1e2230] text-blue-400 px-3 py-2 rounded-xl font-medium focus:outline-none focus:border-blue-500">
+                <option value="ready">Ready (Tersedia)</option>
+                <option value="pre_order" class="text-purple-400 font-bold">Pre-Order (PO)</option>
+                <option value="coming_soon">Coming Soon (Locked)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-zinc-400 font-semibold mb-1">Status Batasan</label>
+              <select id="edit-item-restricted" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl font-medium focus:outline-none focus:border-blue-500">
+                <option value="true">Restricted (Associates Dilarang)</option>
+                <option value="false">Terbuka Untuk Semua</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-zinc-400 font-semibold mb-1">Ganti Foto (PC/HP)</label>
+              <input type="file" id="edit-item-file" accept="image/*" onchange="handleEditItemImageUpload(event)" class="w-full bg-[#131622] border border-[#1e2230] text-zinc-300 px-2.5 py-1.5 rounded-xl text-xs">
+            </div>
+            <div>
+              <label class="block text-zinc-400 font-semibold mb-1">Atau URL Foto Eksternal</label>
+              <input type="text" id="edit-item-img-url" placeholder="Kosongkan jika foto tidak diganti..." class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl text-xs focus:outline-none focus:border-blue-500">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-zinc-400 font-semibold mb-1">Deskripsi Singkat</label>
+            <input type="text" id="edit-item-desc" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500">
+          </div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-[#1e2230] flex justify-end gap-3 font-semibold text-xs uppercase">
+          <button onclick="closeEditItemModal()" class="px-5 py-2.5 bg-[#131622] hover:bg-[#1e2230] text-zinc-300 hover:text-white rounded-xl transition">
+            Cancel
+          </button>
+          <button onclick="submitEditItem()" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl shadow-lg shadow-blue-600/20 transition flex items-center gap-1.5">
+            <i data-lucide="check" class="w-4 h-4"></i> Simpan Perubahan
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- FLOATING CART BUTTON -->
-  <button onclick="openCartDrawer()" id="floating-cart-btn" style="display: none;" class="fixed bottom-6 right-6 z-[150] bg-red-600 hover:bg-red-500 text-white p-3.5 sm:px-5 sm:py-3.5 rounded-2xl shadow-xl shadow-red-600/20 flex items-center gap-3 transition-all transform hover:scale-105 group">
+  <button onclick="openCartDrawer()" id="floating-cart-btn" style="display: none;" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-[150] bg-red-600 hover:bg-red-500 text-white p-3.5 sm:px-5 sm:py-3.5 rounded-2xl shadow-xl shadow-red-600/20 flex items-center gap-3 transition-all transform hover:scale-105 group">
       <i data-lucide="shopping-cart" class="w-5 h-5"></i>
       <span id="floating-cart-badge" class="absolute -top-2 -right-2 bg-emerald-500 text-slate-950 font-bold text-[10px] w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
     <div class="hidden sm:block text-left border-l border-white/20 pl-3">
@@ -1715,8 +1826,8 @@
   </button>
 
   <!-- SLIDE-OVER CART DRAWER -->
-  <div id="cart-drawer-backdrop" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[160] hidden transition-opacity" onclick="closeCartDrawer()"></div>
-  <div id="cart-drawer" class="fixed inset-y-0 right-0 z-[170] w-full max-w-md bg-[#0e1017] border-l border-[#1e2230] shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300">
+  <div id="cart-drawer-backdrop" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[1010] hidden transition-opacity" onclick="closeCartDrawer()"></div>
+  <div id="cart-drawer" class="fixed inset-y-0 right-0 z-[1015] w-full max-w-md bg-[#0e1017] border-l border-[#1e2230] shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300">
     
     <div class="p-5 border-b border-[#1e2230] flex items-center justify-between bg-[#0e1017]">
       <div class="flex items-center gap-3">
@@ -1766,66 +1877,49 @@
     
   </div>
 
-<!-- FIREBASE REALTIME DATABASE SDK (WAJIB DI ATAS SCRIPT.JS) -->
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-functions.js"></script>
+  <!-- KUSTOM INPUT MODAL (PENGGANTI PROMPT BAWAAN BROWSER) -->
+  <div id="custom-prompt-backdrop" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[1060] hidden overflow-y-auto p-4 transition-opacity">
+    <div class="min-h-full flex items-center justify-center">
+      <div id="custom-prompt-box" class="w-full max-w-sm bg-[#0e1017] border border-[#1e2230] rounded-2xl shadow-2xl p-6 text-center relative max-h-[90dvh] overflow-y-auto font-sans">
+        <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mx-auto mb-4 text-amber-400">
+          <i data-lucide="help-circle" class="w-6 h-6"></i>
+        </div>
+        <h3 id="custom-prompt-title" class="text-base font-bold text-white uppercase tracking-wider mb-2">INPUT DATA</h3>
+        <p id="custom-prompt-message" class="text-xs text-zinc-400 leading-relaxed mb-4">Masukkan nilai yang diperlukan:</p>
 
-<!-- Skrip asli website Anda -->
-<script src="script.js?v=20261001-production-hardening-2"></script>
+        <input type="text" id="custom-prompt-input" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3.5 py-2.5 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-500 mb-6 text-center" />
 
-<!-- KUSTOM INPUT MODAL (PENGGANTI PROMPT BAWAAN BROWSER) -->
-<div id="custom-prompt-backdrop" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[300] hidden flex items-center justify-center p-4 transition-opacity">
-  <div id="custom-prompt-box" class="w-full max-w-sm bg-[#0e1017] border border-[#1e2230] rounded-2xl shadow-2xl p-6 text-center relative overflow-hidden font-sans">
-    <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mx-auto mb-4 text-amber-400">
-      <i data-lucide="help-circle" class="w-6 h-6"></i>
-    </div>
-    <h3 id="custom-prompt-title" class="text-base font-bold text-white uppercase tracking-wider mb-2">INPUT DATA</h3>
-    <p id="custom-prompt-message" class="text-xs text-zinc-400 leading-relaxed mb-4">Masukkan nilai yang diperlukan:</p>
-    
-    <input type="text" id="custom-prompt-input" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3.5 py-2.5 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-500 mb-6 text-center" />
-
-    <div class="grid grid-cols-2 gap-3 font-semibold text-xs uppercase">
-   <button onclick="document.getElementById('custom-prompt-backdrop').classList.add('hidden')" class="w-full py-2.5 bg-[#131622] hover:bg-[#1e2230] text-zinc-300 hover:text-white rounded-xl transition border border-[#1e2230]">
-  Cancel
-</button>
-   <button id="custom-prompt-btn-yes" onclick="submitCustomPrompt()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-black rounded-xl shadow-lg shadow-amber-500/20 transition">
-  Simpan
-</button>
+        <div class="grid grid-cols-2 gap-3 font-semibold text-xs uppercase">
+          <button onclick="closeCustomPrompt()" class="w-full py-2.5 bg-[#131622] hover:bg-[#1e2230] text-zinc-300 hover:text-white rounded-xl transition border border-[#1e2230]">
+            Cancel
+          </button>
+          <button id="custom-prompt-btn-yes" onclick="submitCustomPrompt()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-black rounded-xl shadow-lg shadow-amber-500/20 transition">
+            Simpan
+          </button>
+        </div>
+      </div>
     </div>
   </div>
-</div>
 
-<script>
-  // Menunggu sampai seluruh elemen HTML selesai dimuat
-  document.addEventListener('DOMContentLoaded', () => {
-      const themeToggleBtn = document.getElementById('theme-toggle');
-      const themeIcon = document.getElementById('theme-icon');
-      const themeText = document.getElementById('theme-text');
-      const htmlElement = document.documentElement;
+  <!-- FIREBASE REALTIME DATABASE SDK (WAJIB DI ATAS SCRIPT.JS) -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-functions.js"></script>
 
-      // Cek jika tombol tidak ditemukan untuk mencegah error
-      if (!themeToggleBtn) {
-          console.error("Tombol dengan ID 'theme-toggle' tidak ditemukan di HTML!");
-          return;
-      }
-
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        htmlElement.setAttribute('data-theme', savedTheme);
-        updateButtonUI(savedTheme);
-
-      function updateButtonUI(theme) {
-          if (theme === 'light') {
-              themeIcon.textContent = '🌙';
-              themeText.textContent = 'Dark Mode';
-          } else {
-              themeIcon.textContent = '☀️';
-              themeText.textContent = 'Light Mode';
-          }
-      }
-  });
-</script>
+  <!-- Modular Application Scripts -->
+  <script src="assets/js/config.js?v=20261128-final-v4"></script>
+  <script src="assets/js/state.js?v=20261128-final-v4"></script>
+  <script src="assets/js/firebase-sync.js?v=20261128-final-v4"></script>
+  <script src="assets/js/ui.js?v=20261128-final-v4"></script>
+  <script src="assets/js/auth.js?v=20261128-final-v4"></script>
+  <script src="assets/js/marketplace.js?v=20261128-final-v4"></script>
+  <script src="assets/js/dashboard.js?v=20261128-final-v4"></script>
+  <script src="assets/js/transactions.js?v=20261128-final-v4"></script>
+  <script src="assets/js/inventory.js?v=20261128-final-v4"></script>
+  <script src="assets/js/members.js?v=20261128-final-v4"></script>
+  <script src="assets/js/admin.js?v=20261128-final-v4"></script>
+  <script src="assets/js/main.js?v=20261128-final-v4"></script>
 
 </body>
 </html>
