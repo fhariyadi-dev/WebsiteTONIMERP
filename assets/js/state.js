@@ -124,6 +124,7 @@ let metalScrapLogs = getSafeStorage('ton_metal_scrap') || [];
 let auditLogs = getSafeStorage('ton_audit_logs') || [];
 let internalMessages = getSafeStorage('ton_internal_messages') || [];
 let laundryData = getSafeStorage('ton_laundry_data') || [];
+let financeArchives = getSafeStorage('ton_finance_archives') || [];
 let isVaultLockdown = Boolean(getSafeStorage('ton_vault_lockdown'));
 let blacklistedUsers = getSafeStorage('ton_blacklisted_users') || [];
 let savedProfiles = getSafeStorage('ton_all_profiles') || {};
@@ -150,7 +151,8 @@ const LOCAL_KEY_MAP = {
   isVaultLockdown: 'ton_vault_lockdown',
   blacklistedUsers: 'ton_blacklisted_users',
   savedProfiles: 'ton_all_profiles',
-  laundryData: 'ton_laundry_data'
+  laundryData: 'ton_laundry_data',
+  financeArchives: 'ton_finance_archives'
 };
 
 function getFullStateObject() {
@@ -168,7 +170,8 @@ function getFullStateObject() {
     isVaultLockdown: Boolean(isVaultLockdown),
     blacklistedUsers: Array.isArray(blacklistedUsers) ? blacklistedUsers : [],
     savedProfiles: savedProfiles || {},
-    laundryData: Array.isArray(laundryData) ? laundryData : []
+    laundryData: Array.isArray(laundryData) ? laundryData : [],
+    financeArchives: Array.isArray(financeArchives) ? financeArchives : []
   };
 }
 
@@ -187,7 +190,8 @@ function getEmptyAppState() {
     isVaultLockdown: false,
     blacklistedUsers: [],
     savedProfiles: {},
-    laundryData: []
+    laundryData: [],
+    financeArchives: []
   };
 }
 

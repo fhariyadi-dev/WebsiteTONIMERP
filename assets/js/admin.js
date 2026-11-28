@@ -531,6 +531,396 @@ function clearAuditLogs() {
   });
 }
 
+// ============================================================================
+// 22. MODERATOR: TUTUP BUKU / RESET KEUANGAN & ARSIP PERIODE (MINGGUAN/BULANAN)
+// ============================================================================
+function computeCurrentFinanceSummary() {
+  if (typeof recomputeLeaderboardLocal === 'function') recomputeLeaderboardLocal();
+  let totalInflow = 0, completedOrders = 0, pendingOrders = 0, waitingReleaseOrders = 0, rejectedOrders = 0;
+  (adminTransactions || []).forEach(tx => {
+    if (!tx) return;
+    const st = String(tx.status || '').toLowerCase();
+    if (st.includes('reject')) {
+      rejectedOrders++;
+    } else if (st.includes('wait')) {
+      waitingReleaseOrders++;
+    } else if (st.includes('pend')) {
+      pendingOrders++;
+    } else if (st.includes('approv') || st.includes('releas') || st.includes('complet')) {
+      totalInflow += Number(tx.total) || 0;
+      completedOrders++;
+    }
+  });
+
+  let laundryClearedTotal = 0, laundryClearedCount = 0;
+  (laundryData || []).forEach(j => {
+    if (j && String(j.status || '').toLowerCase().includes('clear')) {
+      laundryClearedTotal += Number(j.clean) || 0;
+      laundryClearedCount++;
+    }
+  });
+
+  const topSpender = orgLeaderboard.length > 0
+    ? { name: orgLeaderboard[0].name, spent: Number(orgLeaderboard[0].spent) || 0 }
+    : null;
+
+  return {
+    vaultBalance: Number(vaultBalance) || 0,
+    totalInflow,
+    totalTransactions: (adminTransactions || []).length,
+    completedOrders,
+    pendingOrders,
+    waitingReleaseOrders,
+    rejectedOrders,
+    laundryClearedTotal,
+    laundryCount: (laundryData || []).length,
+    laundryClearedCount,
+    topSpender
+  };
+}
+
+function updateFinancePeriodSuggestion() {
+  const typeEl = document.getElementById('finance-reset-period-type');
+  const labelEl = document.getElementById('finance-reset-period-label');
+  if (!typeEl || !labelEl) return;
+  const now = new Date();
+  const type = typeEl.value || 'Mingguan';
+  if (type === 'Bulanan') {
+    const monthStr = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    labelEl.value = `Bulanan — ${monthStr}`;
+  } else if (type === 'Mingguan') {
+    const dateStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    labelEl.value = `Mingguan — ${dateStr}`;
+  } else {
+    const dateStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    labelEl.value = `Periode — ${dateStr}`;
+  }
+}
+
+function openFinanceResetModal() {
+  if (!isTopAdmin(getUserRank())) {
+    return showToast('ACCESS DENIED', 'Fitur Tutup Buku & Reset Keuangan khusus untuk Moderator!', 'error');
+  }
+  const modal = document.getElementById('finance-reset-modal');
+  if (!modal) return;
+
+  const s = computeCurrentFinanceSummary();
+  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setText('fin-modal-balance', '$' + s.vaultBalance.toLocaleString());
+  setText('fin-modal-inflow', '$' + s.totalInflow.toLocaleString());
+  setText('fin-modal-tx-count', `${s.totalTransactions} transaksi (${s.completedOrders} selesai)`);
+  setText('fin-modal-laundry-count', `${s.laundryCount} catatan ($${s.laundryClearedTotal.toLocaleString()})`);
+
+  const notesEl = document.getElementById('finance-reset-notes');
+  if (notesEl) notesEl.value = '';
+  updateFinancePeriodSuggestion();
+
+  modal.classList.remove('hidden');
+  scheduleIconsRefresh();
+}
+
+function closeFinanceResetModal() {
+  document.getElementById('finance-reset-modal')?.classList.add('hidden');
+}
+
+function executeFinanceResetAndArchive() {
+  if (!isTopAdmin(getUserRank())) {
+    return showToast('ACCESS DENIED', 'Hanya Moderator yang berhak mereset keuangan!', 'error');
+  }
+
+  const periodType = document.getElementById('finance-reset-period-type')?.value || 'Mingguan';
+  const periodLabel = (document.getElementById('finance-reset-period-label')?.value || '').trim();
+  const notes = (document.getElementById('finance-reset-notes')?.value || '').trim();
+
+  if (!periodLabel) {
+    return showToast('LABEL KOSONG', 'Isi nama/label periode laporan terlebih dahulu!', 'warning');
+  }
+
+  const summary = computeCurrentFinanceSummary();
+  if (summary.vaultBalance === 0 && summary.totalTransactions === 0 && summary.laundryCount === 0) {
+    return showToast('DATA KOSONG', 'Belum ada data keuangan/penjualan aktif untuk diarsipkan & direset.', 'warning');
+  }
+
+  showCustomConfirm(
+    'KONFIRMASI TUTUP BUKU',
+    `Arsipkan seluruh laporan "${periodLabel}" lalu reset saldo brangkas ($${summary.vaultBalance.toLocaleString()}), ${summary.totalTransactions} transaksi, dan ${summary.laundryCount} catatan laundry ke 0? (Stok barang, akun & profil tetap AMAN)`,
+    async () => {
+      const archiveId = `ARC-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
+      const archiveEntry = {
+        id: archiveId,
+        periodType,
+        periodLabel,
+        notes,
+        archivedAt: new Date().toISOString(),
+        archivedBy: currentLoggedInUser || 'MODERATOR',
+        summary,
+        transactions: JSON.parse(JSON.stringify(adminTransactions || [])),
+        leaderboard: JSON.parse(JSON.stringify(orgLeaderboard || [])),
+        laundryRecords: JSON.parse(JSON.stringify(laundryData || []))
+      };
+
+      financeArchives = Array.isArray(financeArchives) ? financeArchives : [];
+      financeArchives.unshift(archiveEntry);
+
+      // Reset HANYA data keuangan & penjualan aktif — stok, akun, profil, roster, voucher, pesan TETAP UTUH!
+      vaultBalance = 0;
+      adminTransactions = [];
+      orgLeaderboard = [];
+      laundryData = [];
+
+      await syncNodes({
+        financeArchives,
+        vaultBalance,
+        adminTransactions,
+        orgLeaderboard,
+        laundryData
+      });
+
+      closeFinanceResetModal();
+      recordAuditLog('FINANCE_RESET_ARCHIVED', `Tutup buku "${periodLabel}" (${periodType}) diarsipkan (${archiveId}). Saldo $${summary.vaultBalance.toLocaleString()} & ${summary.totalTransactions} transaksi direset.`);
+
+      sendDiscordWebhook(
+        LOGS_WEBHOOK_URL,
+        `📊 TUTUP BUKU & RESET KEUANGAN (${periodType.toUpperCase()})`,
+        `Moderator **${(currentLoggedInUser || 'MODERATOR').toUpperCase()}** telah menutup buku periode **${periodLabel}**. Data lama tersimpan aman di Arsip Periode dan periode baru dimulai dari **$0**.`,
+        [
+          { name: 'ID Arsip', value: archiveId, inline: true },
+          { name: 'Saldo Akhir Diarsipkan', value: `$${summary.vaultBalance.toLocaleString()}`, inline: true },
+          { name: 'Total Penjualan Selesai', value: `$${summary.totalInflow.toLocaleString()} (${summary.completedOrders} order)`, inline: true },
+          { name: 'Laundry Cleared', value: `$${summary.laundryClearedTotal.toLocaleString()} (${summary.laundryCount} log)`, inline: true },
+          { name: 'Top Spender', value: summary.topSpender ? `${summary.topSpender.name} ($${summary.topSpender.spent.toLocaleString()})` : 'Tidak ada', inline: true },
+          { name: 'Catatan', value: notes || '-', inline: false }
+        ],
+        3447003
+      );
+
+      updateGlobalBadges();
+      renderActiveTabOnly();
+      if (currentActiveTab !== 'finance-archive') renderFinanceArchives();
+
+      showToast('TUTUP BUKU BERHASIL', `Laporan "${periodLabel}" tersimpan di arsip. Keuangan periode baru dimulai dari $0!`, 'success');
+    }
+  );
+}
+
+function renderFinanceArchives() {
+  const s = computeCurrentFinanceSummary();
+  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setText('fin-active-balance', '$' + s.vaultBalance.toLocaleString());
+  setText('fin-active-inflow', '$' + s.totalInflow.toLocaleString());
+  setText('fin-active-tx', `${s.totalTransactions} transaksi`);
+  setText('fin-active-laundry', `${s.laundryCount} catatan`);
+
+  const list = document.getElementById('finance-archive-list');
+  const countBadge = document.getElementById('finance-archive-count');
+  if (!list) return;
+
+  const filterType = document.getElementById('finance-archive-filter')?.value || 'ALL';
+  const query = (document.getElementById('finance-archive-search')?.value || '').toLowerCase().trim();
+
+  const filtered = (Array.isArray(financeArchives) ? financeArchives : []).filter(arc => {
+    if (!arc) return false;
+    if (filterType !== 'ALL' && arc.periodType !== filterType) return false;
+    if (query) {
+      const hay = `${arc.id || ''} ${arc.periodLabel || ''} ${arc.periodType || ''} ${arc.archivedBy || ''} ${arc.notes || ''}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+
+  if (countBadge) countBadge.textContent = `${filtered.length} arsip`;
+
+  if (filtered.length === 0) {
+    list.innerHTML = `
+      <div class="flex flex-col items-center justify-center py-12 px-4 bg-[#131622]/50 border border-dashed border-[#1e2230] rounded-2xl text-center">
+        <i data-lucide="archive" class="w-8 h-8 text-zinc-600 mb-2"></i>
+        <h4 class="text-sm font-bold text-white mb-1">Belum Ada Arsip Laporan Keuangan</h4>
+        <p class="text-xs text-zinc-500 max-w-md">Saat Anda menekan tombol "Tutup Buku & Reset Keuangan", seluruh laporan penjualan & saldo periode berjalan akan disimpan terpisah di sini.</p>
+      </div>`;
+    scheduleIconsRefresh();
+    return;
+  }
+
+  list.innerHTML = filtered.map(arc => {
+    const sum = arc.summary || {};
+    const dt = arc.archivedAt ? new Date(arc.archivedAt).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
+    const typeStyle = arc.periodType === 'Bulanan'
+      ? 'bg-purple-500/10 text-purple-300 border-purple-500/30'
+      : (arc.periodType === 'Mingguan' ? 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30' : 'bg-amber-500/10 text-amber-300 border-amber-500/30');
+    const safeIdArg = escapeHtml(JSON.stringify(arc.id));
+
+    return `
+      <div class="bg-[#131622] border border-[#1e2230] hover:border-zinc-500/60 rounded-2xl p-4 sm:p-5 transition space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1e2230] pb-3.5">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase rounded-full border ${typeStyle}">${escapeHtml(arc.periodType || 'Periode')}</span>
+              <span class="font-mono text-[11px] text-zinc-500">${escapeHtml(arc.id)}</span>
+            </div>
+            <h3 class="text-sm sm:text-base font-bold text-white mt-1.5">${escapeHtml(arc.periodLabel || 'Arsip Periode')}</h3>
+            <p class="text-[11px] text-zinc-400 mt-0.5">Ditutup pada ${escapeHtml(dt)} oleh <strong class="text-zinc-200">${escapeHtml(arc.archivedBy || 'MODERATOR')}</strong></p>
+            ${arc.notes ? `<p class="text-xs text-zinc-400 italic mt-1">"${escapeHtml(arc.notes)}"</p>` : ''}
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="openArchiveDetailModal(${safeIdArg})" class="px-3.5 py-2 bg-blue-600/15 hover:bg-blue-600 text-blue-400 hover:text-white border border-blue-500/30 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i> Lihat Detail
+            </button>
+            <button onclick="exportArchiveCSV(${safeIdArg})" class="px-3.5 py-2 bg-emerald-600/15 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/30 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
+            </button>
+            <button onclick="deleteFinanceArchive(${safeIdArg})" class="p-2 bg-red-500/10 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/20 rounded-xl transition" title="Hapus Arsip">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="bg-[#0e1017] p-3 rounded-xl border border-[#1e2230]">
+            <span class="text-[10px] text-zinc-500 uppercase font-semibold block">Saldo Akhir Vault</span>
+            <span class="text-base font-bold font-tech text-emerald-400">$${Number(sum.vaultBalance || 0).toLocaleString()}</span>
+          </div>
+          <div class="bg-[#0e1017] p-3 rounded-xl border border-[#1e2230]">
+            <span class="text-[10px] text-zinc-500 uppercase font-semibold block">Total Penjualan</span>
+            <span class="text-base font-bold font-tech text-amber-400">$${Number(sum.totalInflow || 0).toLocaleString()}</span>
+            <span class="text-[10px] text-zinc-500 block">${Number(sum.completedOrders || 0)} selesai • ${Number(sum.rejectedOrders || 0)} ditolak</span>
+          </div>
+          <div class="bg-[#0e1017] p-3 rounded-xl border border-[#1e2230]">
+            <span class="text-[10px] text-zinc-500 uppercase font-semibold block">Laundry Masuk</span>
+            <span class="text-base font-bold font-tech text-cyan-400">$${Number(sum.laundryClearedTotal || 0).toLocaleString()}</span>
+            <span class="text-[10px] text-zinc-500 block">${Number(sum.laundryCount || 0)} catatan</span>
+          </div>
+          <div class="bg-[#0e1017] p-3 rounded-xl border border-[#1e2230]">
+            <span class="text-[10px] text-zinc-500 uppercase font-semibold block">Pembeli Tertinggi</span>
+            <span class="text-xs font-bold text-white truncate block mt-0.5">${escapeHtml(sum.topSpender?.name || 'Tidak ada')}</span>
+            <span class="text-[10px] text-emerald-400 font-mono">${sum.topSpender ? '$' + Number(sum.topSpender.spent || 0).toLocaleString() : '$0'}</span>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  scheduleIconsRefresh();
+}
+
+function openArchiveDetailModal(archiveId) {
+  const arc = (financeArchives || []).find(a => a && a.id === archiveId);
+  if (!arc) return showToast('ERROR', 'Data arsip tidak ditemukan.', 'error');
+
+  document.getElementById('archive-detail-modal')?.remove();
+  const sum = arc.summary || {};
+  const txs = toArraySafe(arc.transactions);
+  const laundries = toArraySafe(arc.laundryRecords);
+  const dt = arc.archivedAt ? new Date(arc.archivedAt).toLocaleString('id-ID') : '-';
+
+  const txRows = txs.length ? txs.map(tx => {
+    const items = Array.isArray(tx.items) ? tx.items.map(i => `${i.name} (x${i.qty})`).join(', ') : (tx.package || '-');
+    return `
+      <tr class="border-b border-[#1e2230] last:border-0">
+        <td class="p-2.5 font-mono text-[11px] text-zinc-400 whitespace-nowrap" data-label="Waktu">${escapeHtml(tx.time || '-')}</td>
+        <td class="p-2.5 font-mono text-white font-bold text-xs" data-label="TXID">${escapeHtml(tx.id)}</td>
+        <td class="p-2.5 text-white font-semibold" data-label="Pembeli">${escapeHtml(tx.buyer)}</td>
+        <td class="p-2.5 text-zinc-300 max-w-xs truncate" data-label="Item" title="${escapeHtml(items)}">${escapeHtml(items)}</td>
+        <td class="p-2.5 font-bold text-emerald-400 font-mono" data-label="Total">$${Number(tx.total || 0).toLocaleString()}</td>
+        <td class="p-2.5 text-xs font-semibold text-zinc-300" data-label="Status">${escapeHtml(tx.status)}</td>
+      </tr>`;
+  }).join('') : `<tr><td colspan="6" class="p-5 text-center text-zinc-500 italic">Tidak ada transaksi penjualan pada periode ini.</td></tr>`;
+
+  const laundryRows = laundries.length ? laundries.map(j => `
+    <tr class="border-b border-[#1e2230] last:border-0">
+      <td class="p-2.5 font-mono text-[11px] text-zinc-400" data-label="Ref ID">${escapeHtml(j.id)}</td>
+      <td class="p-2.5 text-white font-semibold" data-label="Pencuci">${escapeHtml(j.washer)}</td>
+      <td class="p-2.5 text-red-400 font-mono" data-label="Uang Merah">$${Number(j.dirty || 0).toLocaleString()}</td>
+      <td class="p-2.5 text-emerald-400 font-mono font-bold" data-label="Uang Bersih">$${Number(j.clean || 0).toLocaleString()}</td>
+      <td class="p-2.5 text-xs text-zinc-300" data-label="Status">${escapeHtml(j.status)}</td>
+    </tr>`).join('') : `<tr><td colspan="5" class="p-5 text-center text-zinc-500 italic">Tidak ada catatan laundry pada periode ini.</td></tr>`;
+
+  const modal = document.createElement('div');
+  modal.id = 'archive-detail-modal';
+  modal.className = 'fixed inset-0 z-[1050] bg-black/85 backdrop-blur-md overflow-y-auto p-4';
+  modal.innerHTML = `
+    <div class="min-h-full flex items-center justify-center">
+      <div class="w-full max-w-5xl bg-[#0e1017] border border-[#1e2230] rounded-2xl shadow-2xl p-5 sm:p-6 relative flex flex-col max-h-[90dvh]">
+        <div class="flex items-start justify-between gap-3 border-b border-[#1e2230] pb-4 mb-4 shrink-0">
+          <div>
+            <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">${escapeHtml(arc.periodType)}</span>
+            <h3 class="text-base sm:text-lg font-bold text-white mt-1.5">${escapeHtml(arc.periodLabel)}</h3>
+            <p class="text-[11px] text-zinc-400">ID: ${escapeHtml(arc.id)} • Ditutup ${escapeHtml(dt)} oleh ${escapeHtml(arc.archivedBy || 'MODERATOR')}</p>
+          </div>
+          <button onclick="document.getElementById('archive-detail-modal').remove()" class="p-1.5 rounded-lg bg-[#131622] text-zinc-400 hover:bg-red-600 hover:text-white transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+
+        <div class="overflow-y-auto flex-1 space-y-5 pr-1 scrollbar-thin">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="bg-[#131622] p-3 rounded-xl border border-[#1e2230]"><span class="text-[10px] text-zinc-500 uppercase block">Saldo Akhir</span><span class="text-lg font-bold font-tech text-emerald-400">$${Number(sum.vaultBalance || 0).toLocaleString()}</span></div>
+            <div class="bg-[#131622] p-3 rounded-xl border border-[#1e2230]"><span class="text-[10px] text-zinc-500 uppercase block">Total Penjualan</span><span class="text-lg font-bold font-tech text-amber-400">$${Number(sum.totalInflow || 0).toLocaleString()}</span></div>
+            <div class="bg-[#131622] p-3 rounded-xl border border-[#1e2230]"><span class="text-[10px] text-zinc-500 uppercase block">Order Selesai / Tolak</span><span class="text-lg font-bold font-tech text-white">${Number(sum.completedOrders || 0)} / ${Number(sum.rejectedOrders || 0)}</span></div>
+            <div class="bg-[#131622] p-3 rounded-xl border border-[#1e2230]"><span class="text-[10px] text-zinc-500 uppercase block">Laundry Cleared</span><span class="text-lg font-bold font-tech text-cyan-400">$${Number(sum.laundryClearedTotal || 0).toLocaleString()}</span></div>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase text-white mb-2">Rincian Penjualan & Transaksi (${txs.length})</h4>
+            <div class="overflow-x-auto border border-[#1e2230] rounded-xl bg-[#131622]">
+              <table class="responsive-card-table w-full text-left text-xs">
+                <thead class="bg-[#0e1017] text-zinc-500 uppercase text-[10px] border-b border-[#1e2230]">
+                  <tr><th class="p-2.5">Waktu</th><th class="p-2.5">TXID</th><th class="p-2.5">Pembeli</th><th class="p-2.5">Item</th><th class="p-2.5">Total</th><th class="p-2.5">Status</th></tr>
+                </thead>
+                <tbody>${txRows}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase text-white mb-2">Catatan Money Laundry (${laundries.length})</h4>
+            <div class="overflow-x-auto border border-[#1e2230] rounded-xl bg-[#131622]">
+              <table class="responsive-card-table w-full text-left text-xs">
+                <thead class="bg-[#0e1017] text-zinc-500 uppercase text-[10px] border-b border-[#1e2230]">
+                  <tr><th class="p-2.5">Ref ID</th><th class="p-2.5">Pencuci</th><th class="p-2.5">Uang Merah</th><th class="p-2.5">Uang Bersih</th><th class="p-2.5">Status</th></tr>
+                </thead>
+                <tbody>${laundryRows}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-[#1e2230] flex flex-wrap justify-end gap-2 shrink-0">
+          <button onclick="exportArchiveCSV(${escapeHtml(JSON.stringify(arc.id))})" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV Periode Ini</button>
+          <button onclick="document.getElementById('archive-detail-modal').remove()" class="px-5 py-2 bg-[#131622] hover:bg-[#1e2230] text-zinc-200 text-xs font-semibold rounded-xl border border-[#1e2230]">Tutup</button>
+        </div>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  scheduleIconsRefresh();
+}
+
+function exportArchiveCSV(archiveId) {
+  const arc = (financeArchives || []).find(a => a && a.id === archiveId);
+  if (!arc) return showToast('ERROR', 'Arsip tidak ditemukan.', 'error');
+  const txs = toArraySafe(arc.transactions);
+  const rows = txs.map(tx => [
+    arc.periodLabel, arc.periodType, tx.time || '', tx.id || '', tx.buyer || '', tx.role || '',
+    Array.isArray(tx.items) ? tx.items.map(i => `${i.name} x${i.qty}`).join('; ') : '',
+    Number(tx.total) || 0, tx.status || '', tx.processed || ''
+  ]);
+  if (rows.length === 0) {
+    rows.push([arc.periodLabel, arc.periodType, arc.archivedAt, arc.id, '-', '-', 'Ringkasan Saldo Akhir', Number(arc.summary?.vaultBalance || 0), 'ARCHIVED', arc.archivedBy || '']);
+  }
+  const slug = String(arc.periodLabel || arc.id).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
+  downloadCSV(`ton-arsip-${slug}.csv`, ['Periode', 'Tipe', 'Waktu', 'TXID', 'Pembeli', 'Rank', 'Item', 'Total ($)', 'Status', 'Otorisasi'], rows);
+  showToast('EXPORT BERHASIL', `Laporan "${arc.periodLabel}" berhasil diunduh ke CSV.`, 'success');
+}
+
+function deleteFinanceArchive(archiveId) {
+  if (!isTopAdmin(getUserRank())) return showToast('ACCESS DENIED', 'Hanya Moderator yang dapat menghapus arsip.', 'error');
+  const arc = (financeArchives || []).find(a => a && a.id === archiveId);
+  if (!arc) return;
+  showCustomConfirm('HAPUS ARSIP KEUANGAN', `Hapus permanen arsip "${arc.periodLabel}"? Data arsip yang dihapus tidak bisa dikembalikan.`, () => {
+    financeArchives = financeArchives.filter(a => a && a.id !== archiveId);
+    syncNodes({ financeArchives });
+    recordAuditLog('FINANCE_ARCHIVE_DELETED', `Arsip "${arc.periodLabel}" (${archiveId}) dihapus.`);
+    renderFinanceArchives();
+    showToast('ARSIP DIHAPUS', `Arsip "${arc.periodLabel}" berhasil dihapus.`, 'info');
+  });
+}
+
 function triggerSystemReset() {
   if (!isDeveloper(getUserRank())) return showToast("ACCESS DENIED", "Fitur ini khusus Developer!", "error");
   showCustomConfirm("CONFIRMATION 1/2: SYSTEM RESET", "Riwayat transaksi, saldo kas, laundry, dan scrap akan dihapus. (Roster & Akun aman). Lanjutkan?", () => {

@@ -353,7 +353,8 @@ function logout() {
   closeMobileSidebar();
   closeCartDrawer();
   document.getElementById('account-switcher-menu')?.classList.add('hidden');
-  document.querySelectorAll('#tx-detail-modal, #add-item-modal, #edit-item-modal, #custom-confirm-backdrop, #custom-prompt-backdrop').forEach(el => el.classList.add('hidden'));
+  document.querySelectorAll('#tx-detail-modal, #add-item-modal, #edit-item-modal, #finance-reset-modal, #custom-confirm-backdrop, #custom-prompt-backdrop').forEach(el => el.classList.add('hidden'));
+  document.getElementById('archive-detail-modal')?.remove();
 
   const floatCartBtn = document.getElementById('floating-cart-btn');
   if (floatCartBtn) floatCartBtn.style.display = 'none';

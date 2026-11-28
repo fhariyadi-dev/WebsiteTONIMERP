@@ -184,6 +184,7 @@ function getLucideIconForSubmenu(tabId) {
     'voucher-manager': 'ticket',
     'account-manager': 'key',
     'blacklist-manager': 'shield-alert',
+    'finance-archive': 'archive',
     'backup-audit': 'database-backup',
     'internal-board': 'message-square'
   };
@@ -206,7 +207,7 @@ function switchTab(tabId) {
     showToast("ACCESS DENIED", "Area Manajemen Vault bersifat rahasia!", "error");
     tabId = 'weapon-shop';
   }
-  if (['voucher-manager', 'account-manager', 'blacklist-manager'].includes(tabId) && !isTopAdmin(rank)) {
+  if (['voucher-manager', 'account-manager', 'blacklist-manager', 'finance-archive'].includes(tabId) && !isTopAdmin(rank)) {
     showToast("ACCESS DENIED", "Fitur ini eksklusif untuk Moderator!", "error");
     tabId = 'weapon-shop';
   }
@@ -261,6 +262,7 @@ function switchTab(tabId) {
     'voucher-manager': ['Syndicate Voucher Manager', 'Kelola kode promo dan kuota diskon persenjataan.'],
     'account-manager': ['Account Login Credentials', 'Buat dan kelola akun login custom untuk anggota & staf.'],
     'blacklist-manager': ['Account Blacklist Control', 'Kelola pembekuan akun yang melanggar aturan IC/OOC.'],
+    'finance-archive': ['Arsip & Reset Keuangan', 'Tutup buku keuangan mingguan/bulanan dan simpan laporan periode sebelumnya secara terpisah.'],
     'backup-audit': ['Backup & Audit Log', 'Cadangkan data aplikasi dan pantau aktivitas sistem.'],
     'internal-board': ['Internal Message Board', 'Papan komunikasi internal untuk pengumuman dan koordinasi anggota.']
   };

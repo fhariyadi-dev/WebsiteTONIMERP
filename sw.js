@@ -1,5 +1,5 @@
 // The Old Norse — Lightweight Service Worker (Network-First)
-const CACHE_NAME = 'ton-armory-v4';
+const CACHE_NAME = 'ton-armory-v5';
 const CORE_ASSETS = [
   './',
   './index.html',

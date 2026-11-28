@@ -377,6 +377,12 @@
             <span>Manage Voucher</span>
           </button>
 
+          <!-- 3. ARSIP & RESET KEUANGAN (MODERATOR) -->
+          <button onclick="switchTab('finance-archive')" data-tab="finance-archive" class="nav-btn w-full flex items-center gap-3 px-3 py-2 text-amber-400 hover:text-white hover:bg-amber-500/10 rounded-xl transition">
+            <i data-lucide="archive" class="w-4 h-4 text-amber-400"></i>
+            <span>Arsip &amp; Reset Keuangan</span>
+          </button>
+
           <button onclick="switchTab('backup-audit')" data-tab="backup-audit" data-developer-only="true" style="display: none !important;" class="developer-only hidden nav-btn w-full flex items-center gap-3 px-3 py-2 text-zinc-400 hover:text-white hover:bg-white/5 rounded-xl transition">
             <i data-lucide="database-backup" class="w-4 h-4 text-emerald-400"></i>
             <span>Backup & Audit Log</span>
@@ -948,6 +954,9 @@
                 <p class="text-xs text-zinc-400 mt-0.5">Complete history of cash inflows and outflows for The Old Norse</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openFinanceResetModal()" class="mod-only hidden flex items-center gap-1.5 px-3.5 py-2 bg-amber-500/15 border border-amber-500/30 hover:bg-amber-500 text-amber-400 hover:text-black text-xs font-semibold rounded-xl transition">
+                  <i data-lucide="archive" class="w-3.5 h-3.5"></i> Tutup Buku &amp; Reset
+                </button>
                 <button onclick="exportVaultHistoryCSV()" class="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600/15 border border-emerald-500/30 hover:bg-emerald-600 text-emerald-400 hover:text-white text-xs font-semibold rounded-xl transition">
                   <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
                 </button>
@@ -1521,6 +1530,68 @@
           </div>
         </div>
 
+        <!-- 14B. ARSIP & RESET KEUANGAN (MODERATOR ONLY) -->
+        <div id="tab-finance-archive" class="tab-panel hidden space-y-6">
+          <div class="bg-[#0e1017] border border-[#1e2230] rounded-2xl p-5 sm:p-6 space-y-6">
+            <div class="border-b border-[#1e2230] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <div class="p-2 bg-amber-500/10 text-amber-400 rounded-lg"><i data-lucide="archive" class="w-5 h-5"></i></div>
+                <div>
+                  <h2 class="text-base font-bold text-white">Arsip &amp; Reset Keuangan (Tutup Buku)</h2>
+                  <p class="text-xs text-zinc-400 mt-0.5">Arsipkan laporan keuangan &amp; penjualan mingguan/bulanan lalu reset periode baru ke $0 tanpa menghapus stok, akun, atau profil.</p>
+                </div>
+              </div>
+              <button onclick="openFinanceResetModal()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase rounded-xl shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition shrink-0">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Tutup Buku &amp; Reset Keuangan
+              </button>
+            </div>
+
+            <!-- Ringkasan Periode Aktif Saat Ini -->
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 block mb-3">Keuangan Periode Berjalan (Aktif)</span>
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <div class="bg-[#131622] p-4 rounded-xl border border-[#1e2230]">
+                  <span class="text-[10px] text-zinc-500 uppercase font-semibold block">Saldo Brangkas</span>
+                  <div id="fin-active-balance" class="text-xl font-bold font-tech text-emerald-400 mt-1">$0</div>
+                </div>
+                <div class="bg-[#131622] p-4 rounded-xl border border-[#1e2230]">
+                  <span class="text-[10px] text-zinc-500 uppercase font-semibold block">Total Penjualan</span>
+                  <div id="fin-active-inflow" class="text-xl font-bold font-tech text-amber-400 mt-1">$0</div>
+                </div>
+                <div class="bg-[#131622] p-4 rounded-xl border border-[#1e2230]">
+                  <span class="text-[10px] text-zinc-500 uppercase font-semibold block">Transaksi Aktif</span>
+                  <div id="fin-active-tx" class="text-lg font-bold text-white mt-1">0 transaksi</div>
+                </div>
+                <div class="bg-[#131622] p-4 rounded-xl border border-[#1e2230]">
+                  <span class="text-[10px] text-zinc-500 uppercase font-semibold block">Money Laundry Aktif</span>
+                  <div id="fin-active-laundry" class="text-lg font-bold text-cyan-400 mt-1">0 catatan</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Filter & Daftar Arsip Periode Sebelumnya -->
+            <div class="space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#1e2230]">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-white uppercase tracking-wider">Arsip Laporan Periode Sebelumnya</span>
+                  <span id="finance-archive-count" class="px-2.5 py-0.5 bg-amber-500/10 border border-amber-500/20 text-amber-300 rounded-full text-[10px] font-semibold uppercase">0 arsip</span>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2 text-xs">
+                  <input type="text" id="finance-archive-search" oninput="renderFinanceArchives()" placeholder="Cari periode / catatan..." class="bg-[#131622] border border-[#1e2230] text-white px-3 py-2 rounded-xl focus:outline-none focus:border-amber-500">
+                  <select id="finance-archive-filter" onchange="renderFinanceArchives()" class="bg-[#131622] border border-[#1e2230] text-zinc-300 px-3 py-2 rounded-xl font-semibold focus:outline-none focus:border-amber-500">
+                    <option value="ALL">Semua Periode</option>
+                    <option value="Mingguan">Mingguan</option>
+                    <option value="Bulanan">Bulanan</option>
+                    <option value="Kustom">Kustom</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="finance-archive-list" class="space-y-3"></div>
+            </div>
+          </div>
+        </div>
+
         <!-- 15. BACKUP & AUDIT LOG -->
         <div id="tab-backup-audit" style="display: none !important;" class="tab-panel developer-only hidden space-y-6">
           <div class="bg-[#0e1017] border border-[#1e2230] rounded-2xl p-6 space-y-6">
@@ -1877,6 +1948,69 @@
     
   </div>
 
+  <!-- MODAL TUTUP BUKU & RESET KEUANGAN (MODERATOR) -->
+  <div id="finance-reset-modal" class="fixed inset-0 z-[1030] bg-black/80 backdrop-blur-md hidden overflow-y-auto p-4 transition-opacity">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="w-full max-w-lg bg-[#0e1017] border border-amber-500/30 rounded-2xl shadow-2xl p-5 sm:p-6 relative max-h-[90dvh] overflow-y-auto scrollbar-thin font-sans">
+        <button onclick="closeFinanceResetModal()" class="absolute top-5 right-5 text-zinc-500 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+        <div class="flex items-center gap-3 mb-5 border-b border-[#1e2230] pb-4 pr-8">
+          <div class="p-2.5 bg-amber-500/10 text-amber-400 rounded-xl shrink-0">
+            <i data-lucide="archive" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-base">Tutup Buku &amp; Reset Keuangan</h3>
+            <p class="text-xs text-zinc-400 mt-0.5">Laporan periode saat ini akan diarsipkan terpisah sebelum direset ke $0.</p>
+          </div>
+        </div>
+
+        <div class="space-y-4 text-xs">
+          <div class="bg-[#131622] border border-[#1e2230] rounded-xl p-4 space-y-2">
+            <span class="text-[10px] font-bold uppercase text-amber-400 block">Data yang Akan Diarsipkan &amp; Direset</span>
+            <div class="flex justify-between"><span class="text-zinc-400">Saldo Brangkas:</span><span id="fin-modal-balance" class="font-bold text-emerald-400 font-mono">$0</span></div>
+            <div class="flex justify-between"><span class="text-zinc-400">Total Penjualan Selesai:</span><span id="fin-modal-inflow" class="font-bold text-amber-400 font-mono">$0</span></div>
+            <div class="flex justify-between"><span class="text-zinc-400">Transaksi Penjualan:</span><span id="fin-modal-tx-count" class="font-semibold text-white">0 transaksi</span></div>
+            <div class="flex justify-between"><span class="text-zinc-400">Catatan Money Laundry:</span><span id="fin-modal-laundry-count" class="font-semibold text-cyan-400">0 catatan</span></div>
+          </div>
+
+          <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-3 text-[11px] text-emerald-300">
+            <strong>Data Tetap Aman:</strong> Stok barang, katalog marketplace, akun login, profil &amp; foto profil, roster, voucher, blacklist, metal scrap, dan pesan internal <strong>tidak akan terhapus</strong>.
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-zinc-400 font-semibold mb-1">Jenis Periode</label>
+              <select id="finance-reset-period-type" onchange="updateFinancePeriodSuggestion()" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2.5 rounded-xl font-semibold focus:outline-none focus:border-amber-500">
+                <option value="Mingguan">Mingguan</option>
+                <option value="Bulanan">Bulanan</option>
+                <option value="Kustom">Kustom</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-zinc-400 font-semibold mb-1">Label Periode Arsip</label>
+              <input type="text" id="finance-reset-period-label" placeholder="Contoh: Mingguan — Pekan 4 Nov" class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2.5 rounded-xl focus:outline-none focus:border-amber-500">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-zinc-400 font-semibold mb-1">Catatan Tutup Buku (Opsional)</label>
+            <input type="text" id="finance-reset-notes" placeholder="Contoh: Rekap akhir bulan sebelum pembagian kas..." class="w-full bg-[#131622] border border-[#1e2230] text-white px-3 py-2.5 rounded-xl focus:outline-none focus:border-amber-500">
+          </div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-[#1e2230] flex justify-end gap-3 font-semibold text-xs uppercase">
+          <button onclick="closeFinanceResetModal()" class="px-5 py-2.5 bg-[#131622] hover:bg-[#1e2230] text-zinc-300 hover:text-white rounded-xl transition">
+            Batal
+          </button>
+          <button onclick="executeFinanceResetAndArchive()" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-black font-bold rounded-xl shadow-lg shadow-amber-500/20 transition flex items-center gap-1.5">
+            <i data-lucide="archive" class="w-4 h-4"></i> Arsipkan &amp; Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- KUSTOM INPUT MODAL (PENGGANTI PROMPT BAWAAN BROWSER) -->
   <div id="custom-prompt-backdrop" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[1060] hidden overflow-y-auto p-4 transition-opacity">
     <div class="min-h-full flex items-center justify-center">
@@ -1908,18 +2042,18 @@
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-functions.js"></script>
 
   <!-- Modular Application Scripts -->
-  <script src="assets/js/config.js?v=20261128-final-v4"></script>
-  <script src="assets/js/state.js?v=20261128-final-v4"></script>
-  <script src="assets/js/firebase-sync.js?v=20261128-final-v4"></script>
-  <script src="assets/js/ui.js?v=20261128-final-v4"></script>
-  <script src="assets/js/auth.js?v=20261128-final-v4"></script>
-  <script src="assets/js/marketplace.js?v=20261128-final-v4"></script>
-  <script src="assets/js/dashboard.js?v=20261128-final-v4"></script>
-  <script src="assets/js/transactions.js?v=20261128-final-v4"></script>
-  <script src="assets/js/inventory.js?v=20261128-final-v4"></script>
-  <script src="assets/js/members.js?v=20261128-final-v4"></script>
-  <script src="assets/js/admin.js?v=20261128-final-v4"></script>
-  <script src="assets/js/main.js?v=20261128-final-v4"></script>
+  <script src="assets/js/config.js?v=20261128-final-v5"></script>
+  <script src="assets/js/state.js?v=20261128-final-v5"></script>
+  <script src="assets/js/firebase-sync.js?v=20261128-final-v5"></script>
+  <script src="assets/js/ui.js?v=20261128-final-v5"></script>
+  <script src="assets/js/auth.js?v=20261128-final-v5"></script>
+  <script src="assets/js/marketplace.js?v=20261128-final-v5"></script>
+  <script src="assets/js/dashboard.js?v=20261128-final-v5"></script>
+  <script src="assets/js/transactions.js?v=20261128-final-v5"></script>
+  <script src="assets/js/inventory.js?v=20261128-final-v5"></script>
+  <script src="assets/js/members.js?v=20261128-final-v5"></script>
+  <script src="assets/js/admin.js?v=20261128-final-v5"></script>
+  <script src="assets/js/main.js?v=20261128-final-v5"></script>
 
 </body>
 </html>

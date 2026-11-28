@@ -294,6 +294,7 @@ function renderActiveTabOnly() {
     case 'blacklist-manager': renderBlacklistTable(); break;
     case 'backup-audit': renderAuditLog(); break;
     case 'laundry-section': renderLaundryTable(); break;
+    case 'finance-archive': if (typeof renderFinanceArchives === 'function') renderFinanceArchives(); break;
   }
 }
 
@@ -305,6 +306,7 @@ function applyGlobalState(data) {
   if (data.syndVouchers !== undefined) syndVouchers = toArraySafe(data.syndVouchers);
   metalScrapLogs = toArraySafe(data.metalScrapLogs);
   laundryData = toArraySafe(data.laundryData);
+  financeArchives = toArraySafe(data.financeArchives);
   stockProofLogs = toArraySafe(data.stockProofLogs);
   auditLogs = toArraySafe(data.auditLogs);
   internalMessages = toArraySafe(data.internalMessages);
@@ -505,6 +507,15 @@ function attachGranularListeners(stateRef) {
     auditLogs = toArraySafe(snap.val());
     persistLocalNodes({ auditLogs });
     if (currentActiveTab === 'backup-audit') scheduleRender('audit', renderAuditLog, 50);
+  });
+
+  // 14. Finance Archives (Arsip Tutup Buku Keuangan Mingguan/Bulanan)
+  stateRef.child('financeArchives').on('value', (snap) => {
+    financeArchives = toArraySafe(snap.val());
+    persistLocalNodes({ financeArchives });
+    if (currentActiveTab === 'finance-archive' && typeof renderFinanceArchives === 'function') {
+      scheduleRender('finarch', renderFinanceArchives, 50);
+    }
   });
 }
 

@@ -31,7 +31,7 @@ Sistem manajemen inventaris brangkas, marketplace, pemrosesan pesanan, money lau
         ├── transactions.js     # Processing order, detail modal, release saldo, history, export CSV
         ├── inventory.js        # CRUD inventaris, stock proof terkompresi, metal scrap, money laundry
         ├── members.js          # Roster anggota, profil IC, foto profil persisten, ganti password
-        ├── admin.js            # Account manager (show/hide password), voucher, blacklist, lockdown, audit & backup
+        ├── admin.js            # Account manager (show/hide password), voucher, blacklist, lockdown, arsip & reset keuangan, audit & backup
         └── main.js             # Bootstrap aplikasi
 ```
 
@@ -40,7 +40,7 @@ Sistem manajemen inventaris brangkas, marketplace, pemrosesan pesanan, money lau
 | Role | Akses Utama |
 | --- | --- |
 | **Developer** | Akses penuh + Backup/Restore JSON, Audit Log, System Reset & Factory Reset |
-| **Moderator** | Kelola Akun, Voucher, Blacklist, Lockdown Brangkas, Hapus Pesan, Edit Roster & Transaksi |
+| **Moderator** | Kelola Akun, Voucher, Blacklist, Lockdown Brangkas, **Arsip & Reset Keuangan (Tutup Buku Mingguan/Bulanan)**, Hapus Pesan, Edit Roster & Transaksi |
 | **Don** | Edit Roster, Approve/Reject/Release Transaksi, Kelola Inventory, Metal Scrap, Money Laundry |
 | **Bisnis** | Approve/Reject/Release Transaksi, Kelola Inventory, Stock Proof, Metal Scrap, Money Laundry |
 | **Underboss / Consigliere / Hood father / Captain / Capo** | Panel Admin mode **Read-Only** (melihat transaksi, stok, riwayat, roster) |
